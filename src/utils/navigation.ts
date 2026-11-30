@@ -7,7 +7,6 @@ import type { NavigateFunction } from 'react-router-dom';
 const INTERNAL_PATHS = [
   '/authorize',
   '/login',
-  '/consent',
   '/binding',
   '/profile',
   '/terms',
