@@ -24,8 +24,6 @@ const AuthorizePage = () => {
     initiatedRef.current = true;
 
     const initiateAuthorize = async () => {
-      sessionStorage.setItem('authorize_url', window.location.href);
-
       try {
         const response = await api.post('/authorize', rawQuery, {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

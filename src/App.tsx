@@ -7,7 +7,6 @@ import FlowExpiredDialog from '@/components/FlowExpiredDialog';
 import HomePage from './pages/Home/index.tsx';
 import AuthorizePage from './pages/Authorize/index.tsx';
 import LoginPage from './pages/Login/index.tsx';
-import ConsentPage from './pages/Consent/index.tsx';
 import BindingPage from './pages/Binding/index.tsx';
 import TermsPage from './pages/Terms/index.tsx';
 import PrivacyPage from './pages/Privacy/index.tsx';
@@ -28,7 +27,6 @@ function AegisRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/authorize" element={<AuthorizePage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/consent" element={<ConsentPage />} />
         <Route path="/binding" element={<BindingPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />

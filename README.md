@@ -8,12 +8,10 @@ Pallas 是 Aegis 面向用户的认证界面。登录、OAuth 授权同意、回
 
 Pallas is the human-facing authentication UI for Aegis: login, OAuth consent, callbacks, error presentation, profile, and account security. The auth logic lives in Aegis; Pallas turns those flows into the actual interface.
 
-认证请求由后端 `GET /api/authorize` 发起，再通过浏览器重定向进入现有 `/login`、`/consent` 页面。公开的 `/authorize` 路由继续把完整查询参数转交后端，保留 `nonce`、`state`、PKCE、可选 `audience` 和多 audience 扩展。
+标准 OIDC 授权入口由 Pallas 的 `/authorize` 路由承接：读取原始查询参数（保留 `nonce`、`state`、PKCE、可选 `audience` 和多 audience 扩展）后，以 `application/x-www-form-urlencoded` 调用后端 `POST /api/authorize`，并按 HTTP 300 的 `Location` 指令切到 `/login` 或回跳客户端；授权失败时在前端展示错误页。
 
-登录、授权同意和账号绑定遇到认证流程过期时，统一弹窗提示，用户点击“重新加载”后刷新当前页面；重复过期错误合并为一个弹窗。认证上下文仅提供应用和服务展示信息，前端不缓存授权请求，也不自动重发 `/api/authorize`。
+登录和账号绑定遇到认证流程过期时，统一弹窗提示，用户点击“重新加载”后刷新当前页面；重复过期错误合并为一个弹窗。认证上下文仅提供应用和服务展示信息，前端不缓存授权请求，也不自动重发 `/api/authorize`。因为所有接入应用均为自有应用，不保留第三方 `/consent` 授权同意页。
 
-登录页读取认证上下文。授权页面直接从 `GET /api/consent` 获取本次请求的全部必需权限，通过 `POST /api/consent` 的 `{ confirm: true }` 或 `{ confirm: false }` 批准或拒绝；两者均消费 HTTP 300 的 Location 回调指令。
-
-开发环境的 Vite `/api` 代理兼容上述浏览器 GET 和内部 XHR 请求。生产容器提供 SPA 静态页面，前置网关必须在 SPA fallback 前把 `/api/`（包括 discovery、authorize、token、JWKS、userinfo 和 consent）路由到 Aegis；`/login` 和 `/consent` 仍由 Pallas 提供。
+开发环境的 Vite `/api` 代理兼容内部 XHR 与 OAuth 回调请求。生产容器提供 SPA 静态页面，前置网关在 SPA fallback 前把 `/api/`（包括 discovery、authorize、token、JWKS 和 profile）与上游 OAuth callback 路由到 Aegis；`/authorize`、`/login`、`/binding` 由 Pallas 提供。
 
 本次迁移将 SDK 固定到包含标准 OIDC 实现的 Git 提交，安装时由 SDK 的 `prepare` 构建产物，依赖与锁文件可直接用于 review 和 CI。运行 `pnpm install --frozen-lockfile` 后执行 `pnpm type-check`、`pnpm lint`、`pnpm build`；部署时与 Aegis 的 OIDC 端点协调上线。SDK 正式发布后可改回对应 npm 版本，并同步更新锁文件。
