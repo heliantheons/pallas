@@ -14,4 +14,4 @@ Pallas is the human-facing authentication UI for Aegis: login, OAuth consent, ca
 
 开发环境的 Vite `/api` 代理兼容内部 XHR 与 OAuth 回调请求。生产容器提供 SPA 静态页面，前置网关在 SPA fallback 前把 `/api/`（包括 discovery、authorize、token、JWKS 和 profile）与上游 OAuth callback 路由到 Aegis；`/authorize`、`/login`、`/binding` 由 Pallas 提供。
 
-本次迁移将 SDK 固定到包含标准 OIDC 实现的 Git 提交，安装时由 SDK 的 `prepare` 构建产物，依赖与锁文件可直接用于 review 和 CI。运行 `pnpm install --frozen-lockfile` 后执行 `pnpm type-check`、`pnpm lint`、`pnpm build`；部署时与 Aegis 的 OIDC 端点协调上线。SDK 正式发布后可改回对应 npm 版本，并同步更新锁文件。
+运行 `pnpm install --frozen-lockfile` 后执行 `pnpm type-check`、`pnpm lint`、`pnpm build`；部署时与 Aegis 的 OIDC 端点和 `@heliantheons/aegis-ts@^2.0.0` 协调上线。

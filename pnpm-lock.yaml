@@ -20,8 +20,8 @@ importers:
         specifier: github:heliannuuthus/ui#c7a2c5034643273eb51fe64ecdf505cf1f7b9937
         version: https://codeload.github.com/heliannuuthus/ui/tar.gz/c7a2c5034643273eb51fe64ecdf505cf1f7b9937(@date-fns/tz@1.5.0)(@types/react-dom@19.2.3(@types/react@19.2.10))(@types/react@19.2.10)(react-dom@19.2.4(react@19.2.4))(react-is@19.2.7)(react@19.2.4)(redux@5.0.1)
       '@heliantheons/aegis-ts':
-        specifier: github:heliantheons/aegis-ts#22eac3c57798ef7e5fc854492f518bf756b99d65
-        version: https://codeload.github.com/heliantheons/aegis-ts/tar.gz/22eac3c57798ef7e5fc854492f518bf756b99d65
+        specifier: ^2.0.0
+        version: 2.0.0
       '@marsidev/react-turnstile':
         specifier: ^1.4.2
         version: 1.4.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -546,9 +546,8 @@ packages:
       react: '>=18.3.0'
       react-dom: '>=18.3.0'
 
-  '@heliantheons/aegis-ts@https://codeload.github.com/heliantheons/aegis-ts/tar.gz/22eac3c57798ef7e5fc854492f518bf756b99d65':
-    resolution: {gitHosted: true, integrity: sha512-2/OY8jq8dr9vyan5Fh1QL+qYESi8M8nxYXvG0lK1yn/99FfEynhNFWdFjeodTRovumXqrfjDs8pb63EzKr9KKA==, tarball: https://codeload.github.com/heliantheons/aegis-ts/tar.gz/22eac3c57798ef7e5fc854492f518bf756b99d65}
-    version: 1.3.3
+  '@heliantheons/aegis-ts@2.0.0':
+    resolution: {integrity: sha512-pCH3z1r7V8xXWGhgucqsGe4PK3v1rpoAGMdOaRNpya2SCK5KJrzh0+8Pz52wWaEgvi7XqpC/tgWZkoBMiWHSfw==}
 
   '@hookform/resolvers@5.4.0':
     resolution: {integrity: sha512-EIsqr/t/qbinPIhGjMdtvutIN1Kk4uwbROE9/UQ93CAVGR7GkA7Y92+fX80OzXi/OB67jVFYwKGO1WzkxmkFZw==}
@@ -3682,7 +3681,7 @@ snapshots:
       - react-is
       - redux
 
-  '@heliantheons/aegis-ts@https://codeload.github.com/heliantheons/aegis-ts/tar.gz/22eac3c57798ef7e5fc854492f518bf756b99d65':
+  '@heliantheons/aegis-ts@2.0.0':
     dependencies:
       jose: 6.2.18
 
