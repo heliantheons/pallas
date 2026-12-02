@@ -1,7 +1,7 @@
 /**
  * Iris Auth Provider
  *
- * 仅在 iris.heliannuuthus.com 域名下启用。
+ * 仅在用户中心（/u）及 OAuth 回调（/auth/callback）路由边界内启用。
  * 通过 aegis-ts 的 WebAuth 实例管理 OAuth2 Bearer Token 认证。
  */
 
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 }
 
-/** 获取 Auth 上下文（仅 iris 域名下可用） */
+/** 获取 Auth 上下文（仅在 IrisAuthBoundary 内可用） */
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {

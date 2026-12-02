@@ -18,7 +18,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 13000,
-    allowedHosts: ['aegis.heliannuuthus.com', 'iris.heliannuuthus.com'],
+    allowedHosts: ['aegis.heliannuuthus.com'],
     hmr: false,
     proxy: {
       '/api': {

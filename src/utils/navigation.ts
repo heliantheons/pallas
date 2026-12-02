@@ -8,6 +8,7 @@ const INTERNAL_PATHS = [
   '/authorize',
   '/login',
   '/binding',
+  '/u',
   '/profile',
   '/terms',
   '/privacy',
