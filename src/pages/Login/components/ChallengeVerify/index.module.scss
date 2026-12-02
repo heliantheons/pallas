@@ -1,7 +1,9 @@
-$primary-color: #0066ff;
-$text-primary: #111827;
-$text-secondary: #6b7280;
-$text-muted: #9ca3af;
+// Warm Stone + Cobalt tokens
+$primary-color: #364fc7;
+$primary-hover: #2b41a8;
+$text-primary: #18181b;
+$text-secondary: #5c5b57;
+$text-muted: #8b8982;
 
 .container {
   width: 100%;
@@ -11,10 +13,30 @@ $text-muted: #9ca3af;
   margin-bottom: 16px;
 }
 
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: $text-secondary;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: $text-primary;
+    text-decoration: none;
+  }
+}
+
 .content {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .titleRow {
@@ -26,28 +48,21 @@ $text-muted: #9ca3af;
 .title {
   font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: $text-primary;
   margin: 0;
-}
-
-.timer {
-  font-size: 14px;
-  font-weight: 500;
-  color: $primary-color;
-  background: rgba(0, 102, 255, 0.08);
-  padding: 2px 8px;
-  border-radius: 4px;
 }
 
 .hintRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 24px;
+  gap: 12px;
+  min-height: 24px;
 }
 
 .hint {
-  font-size: 14px;
+  font-size: 13.5px;
   color: $text-secondary;
   margin: 0;
 }
@@ -63,10 +78,10 @@ $text-muted: #9ca3af;
   font-size: 13px;
   height: 24px;
   line-height: 24px;
-  color: $text-muted;
+  color: $primary-color;
 
   &:not(:disabled):hover {
-    color: $primary-color;
+    color: $primary-hover;
   }
 
   &:disabled {
@@ -85,13 +100,13 @@ $text-muted: #9ca3af;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 0;
+  padding: 20px 0 8px;
   text-align: center;
 }
 
 .expiredIcon {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   margin-bottom: 12px;
   color: $text-muted;
 
@@ -102,7 +117,22 @@ $text-muted: #9ca3af;
 }
 
 .expiredText {
-  font-size: 15px;
+  font-size: 14.5px;
   color: $text-secondary;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+}
+
+.resendActionBtn {
+  height: 40px;
+  padding-inline: 18px;
+  border-radius: 10px;
+  border: none;
+  background: $primary-color;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover:not(:disabled) {
+    background: $primary-hover;
+  }
 }

@@ -1,7 +1,8 @@
-$text-primary: #111827;
-$text-secondary: #6b7280;
-$text-muted: #9ca3af;
-$primary-color: #0066ff;
+$text-primary: #18181b;
+$text-secondary: #5c5b57;
+$text-muted: #8b8982;
+$primary-color: #364fc7;
+$danger-color: #dc2626;
 
 .container {
   width: 100%;
@@ -14,14 +15,21 @@ $primary-color: #0066ff;
 .backBtn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 0;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
   color: $text-secondary;
   background: transparent;
   border: none;
   box-shadow: none;
   height: auto;
+  transition: color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: $text-primary;
+    text-decoration: none;
+  }
 }
 
 .content {
@@ -33,14 +41,15 @@ $primary-color: #0066ff;
 .title {
   font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: $text-primary;
   margin: 0 0 8px;
 }
 
 .hint {
   color: $text-secondary;
-  font-size: 14px;
-  margin: 0 0 24px;
+  font-size: 13.5px;
+  margin: 0 0 22px;
   text-align: center;
 }
 
@@ -68,7 +77,7 @@ $primary-color: #0066ff;
 }
 
 .errorText {
-  font-size: 14px;
-  color: #ef4444;
+  font-size: 13.5px;
+  color: $danger-color;
   margin: 0 0 4px;
 }

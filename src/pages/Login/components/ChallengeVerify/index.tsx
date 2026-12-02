@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { Button, Input } from '@heliannuuthus/ui';
 import { ArrowLeft, RotateCw } from 'lucide-react';
 import { useCountDown } from 'ahooks';
@@ -76,22 +76,6 @@ const ChallengeVerify = ({
     ? maskEmail(challenge.principal)
     : null;
 
-  const backButtonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: 4,
-      padding: 0,
-      fontSize: 14,
-      color: '#6b7280',
-      background: 'transparent',
-      border: 'none',
-      boxShadow: 'none',
-      height: 'auto',
-    }),
-    []
-  );
-
   if (isExpired) {
     return (
       <div className={styles.container}>
@@ -99,7 +83,7 @@ const ChallengeVerify = ({
           <Button
             type="button"
             variant="link"
-            style={backButtonStyle}
+            className={styles.backButton}
             onClick={onCancel}
           >
             <ArrowLeft size={14} aria-hidden="true" />
@@ -126,7 +110,7 @@ const ChallengeVerify = ({
             <Button
               type="button"
               onClick={onResend}
-              style={{ borderRadius: 8 }}
+              className={styles.resendActionBtn}
             >
               <RotateCw size={14} aria-hidden="true" />
               重新发送
@@ -143,7 +127,7 @@ const ChallengeVerify = ({
         <Button
           type="button"
           variant="link"
-          style={backButtonStyle}
+          className={styles.backButton}
           onClick={onCancel}
         >
           <ArrowLeft size={14} aria-hidden="true" />

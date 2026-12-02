@@ -73,40 +73,6 @@ const VerifyStep = ({
     }
   }, [singleMethodView, onBack]);
 
-  const backButtonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6,
-      background: 'none',
-      border: 'none',
-      padding: 0,
-      marginBottom: 20,
-      fontSize: 14,
-      color: '#6b7280',
-      height: 'auto',
-      boxShadow: 'none',
-    }),
-    []
-  );
-
-  const optionButtonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      height: 44,
-      borderRadius: 10,
-      border: '1px solid #e5e7eb',
-      background: '#fff',
-      fontSize: 14,
-      fontWeight: 500,
-      color: '#374151',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxShadow: 'none',
-    }),
-    []
-  );
-
   // 实际显示的视图状态
   const activeView = singleMethodView || viewState;
 
@@ -163,7 +129,7 @@ const VerifyStep = ({
       <Button
         type="button"
         variant="link"
-        style={backButtonStyle}
+        className={styles.backButton}
         onClick={onBack}
       >
         <ArrowLeft size={14} aria-hidden="true" />
@@ -184,7 +150,7 @@ const VerifyStep = ({
             size="lg"
             block
             onClick={() => setViewState('password')}
-            style={optionButtonStyle}
+            className={styles.optionButton}
           >
             <Lock size={16} aria-hidden="true" />
             密码登录
@@ -198,7 +164,7 @@ const VerifyStep = ({
             size="lg"
             block
             onClick={() => setViewState('email-code')}
-            style={optionButtonStyle}
+            className={styles.optionButton}
           >
             <Mail size={16} aria-hidden="true" />
             验证码登录
@@ -212,7 +178,7 @@ const VerifyStep = ({
             size="lg"
             block
             onClick={() => setViewState('webauthn')}
-            style={optionButtonStyle}
+            className={styles.optionButton}
           >
             <KeyRound size={16} aria-hidden="true" />
             安全密钥登录

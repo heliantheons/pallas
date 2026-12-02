@@ -1,7 +1,18 @@
 .content {
   padding: 1.5rem;
+  border-radius: 18px;
 }
 
 .reloadButton {
-  padding-inline: 1rem;
+  height: 40px;
+  padding-inline: 1.25rem;
+  border-radius: 10px;
+  border: none;
+  background: #364fc7;
+  color: #ffffff;
+  font-weight: 500;
+
+  &:hover:not(:disabled) {
+    background: #2b41a8;
+  }
 }

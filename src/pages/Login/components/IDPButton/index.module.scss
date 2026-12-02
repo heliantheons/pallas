@@ -1,6 +1,79 @@
-// IDP 按钮样式
+$surface: #ffffff;
+$surface-subtle: #f3f2ee;
+$border: #e6e4de;
+$border-strong: #d5d2c9;
+$ink: #18181b;
+$ink-muted: #8b8982;
+
+.iconButton {
+  position: relative;
+  width: 48px;
+  height: 44px;
+  min-width: 48px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid $border;
+  background: $surface;
+  color: $ink;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: $surface-subtle;
+    border-color: $border-strong;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px -6px rgba(24, 24, 27, 0.16);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+  }
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.fallbackInitial {
+  font-size: 13px;
+  font-weight: 650;
+  color: #3f3f46;
+  line-height: 1;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  color: #364fc7;
+}
+
+.chevronBadge {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: $surface;
+  border: 1px solid $border;
+  color: $ink-muted;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
 
 .menuItem {
-  font-size: 14px;
-  color: #374151;
+  font-size: 13.5px;
+  color: $ink;
 }
