@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Button } from '@heliannuuthus/ui/button';
+import { Button, Spinner } from '@heliannuuthus/ui';
 
 interface PasskeyProps {
   onClick: () => void;
@@ -50,11 +50,12 @@ const Passkey = ({
       style={buttonStyle}
       onClick={onClick}
       disabled={disabled || loading}
-      loading={loading}
     >
-      {!loading ? (
+      {loading ? (
+        <Spinner size="sm" />
+      ) : (
         <PasskeyIcon style={{ width: 20, height: 20, color: '#374151' }} />
-      ) : null}
+      )}
       <span style={{ fontSize: 14, fontWeight: 500, color: '#374151' }}>
         使用指纹或面容登录
       </span>

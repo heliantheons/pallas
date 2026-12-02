@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Button } from '@heliannuuthus/ui/button';
-import { toast } from '@heliannuuthus/ui/toast';
+import { Button, Spinner, toast } from '@heliannuuthus/ui';
 import type { PasskeyUserHint } from '@/utils/passkeyCache';
 import styles from './index.module.scss';
 
@@ -119,11 +118,12 @@ const SecurityMask = ({ userHint, onLogin, onSwitch }: SecurityMaskProps) => {
         style={primaryButtonStyle}
         onClick={handleLogin}
         disabled={loading}
-        loading={loading}
       >
-        {!loading ? (
+        {loading ? (
+          <Spinner size="sm" />
+        ) : (
           <FingerprintIcon style={{ width: 20, height: 20 }} />
-        ) : null}
+        )}
         验证身份并登录
       </Button>
 

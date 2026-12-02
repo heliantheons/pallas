@@ -1,14 +1,7 @@
-import { toast } from '@heliannuuthus/ui/toast';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Avatar, Button, Tabs, Spin } from 'antd';
-import {
-  UserOutlined,
-  SafetyOutlined,
-  LinkOutlined,
-  EditOutlined,
-  LogoutOutlined,
-} from '@ant-design/icons';
+import { Avatar, Button, Card, Spinner, Tabs, toast } from '@heliannuuthus/ui';
+import { User, ShieldCheck, Link2, Pencil, LogOut } from 'lucide-react';
 import { getProfile } from '@/services/api';
 import { showError } from '@/utils/error';
 import { passkeyUserCache } from '@/utils/passkeyCache';
@@ -80,7 +73,7 @@ const ProfilePage = () => {
   if (loading) {
     return (
       <div className={styles.loading}>
-        <Spin size="large" />
+        <Spinner size="lg" />
       </div>
     );
   }
@@ -91,34 +84,34 @@ const ProfilePage = () => {
 
   const tabItems = [
     {
-      key: 'profile',
+      value: 'profile',
       label: (
-        <span>
-          <UserOutlined />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <User size={15} aria-hidden="true" />
           个人信息
         </span>
       ),
-      children: <ProfileInfo profile={profile} onUpdate={loadProfile} />,
+      content: <ProfileInfo profile={profile} onUpdate={loadProfile} />,
     },
     {
-      key: 'security',
+      value: 'security',
       label: (
-        <span>
-          <SafetyOutlined />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <ShieldCheck size={15} aria-hidden="true" />
           安全设置
         </span>
       ),
-      children: <SecuritySettings />,
+      content: <SecuritySettings />,
     },
     {
-      key: 'linked',
+      value: 'linked',
       label: (
-        <span>
-          <LinkOutlined />
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Link2 size={15} aria-hidden="true" />
           关联账号
         </span>
       ),
-      children: <LinkedAccounts />,
+      content: <LinkedAccounts />,
     },
   ];
 
@@ -130,17 +123,19 @@ const ProfilePage = () => {
           <div className={styles.userHeader}>
             <div className={styles.avatarSection}>
               <Avatar
-                size={80}
+                alt={profile.nickname || '用户'}
                 src={profile.picture}
-                icon={<UserOutlined />}
+                fallback={<User size={32} aria-hidden="true" />}
+                style={{ width: 80, height: 80 }}
                 className={styles.avatar}
               />
               <Button
-                type="text"
-                icon={<EditOutlined />}
+                type="button"
+                variant="ghost"
                 className={styles.editAvatarBtn}
-                size="small"
+                size="sm"
               >
+                <Pencil size={13} aria-hidden="true" />
                 更换头像
               </Button>
             </div>
@@ -157,12 +152,12 @@ const ProfilePage = () => {
               )}
             </div>
             <Button
-              type="text"
-              danger
-              icon={<LogoutOutlined />}
+              type="button"
+              variant="ghost"
               onClick={handleLogout}
               className={styles.logoutBtn}
             >
+              <LogOut size={15} aria-hidden="true" />
               退出登录
             </Button>
           </div>
@@ -171,9 +166,12 @@ const ProfilePage = () => {
         {/* 设置内容 */}
         <Card className={styles.settingsCard}>
           <Tabs
-            activeKey={activeTab}
-            onChange={setActiveTab}
+            value={activeTab}
+            onChange={(value) => {
+              if (value) setActiveTab(value);
+            }}
             items={tabItems}
+            variant="line"
             className={styles.tabs}
           />
         </Card>

@@ -1,6 +1,5 @@
-import { toast } from '@heliannuuthus/ui/toast';
 import { useState } from 'react';
-import { Form, Input, Button } from 'antd';
+import { Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
 import { updateProfile } from '@/services/api';
 import { showError } from '@/utils/error';
 import type { UserProfile, UpdateProfileRequest } from '@/types';
@@ -12,7 +11,11 @@ interface ProfileInfoProps {
 }
 
 const ProfileInfo = ({ profile, onUpdate }: ProfileInfoProps) => {
-  const [form] = Form.useForm();
+  const form = Form.useForm<UpdateProfileRequest>({
+    defaultValues: {
+      nickname: profile.nickname ?? '',
+    },
+  });
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (values: UpdateProfileRequest) => {
@@ -30,24 +33,19 @@ const ProfileInfo = ({ profile, onUpdate }: ProfileInfoProps) => {
 
   return (
     <div className={styles.container}>
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={{
-          nickname: profile.nickname,
-        }}
-        onFinish={handleSubmit}
-        className={styles.form}
-      >
-        <Form.Item
+      <Form form={form} onSubmit={handleSubmit} className={styles.form}>
+        <Form.Field
           label="昵称"
           name="nickname"
-          rules={[{ max: 50, message: '昵称不能超过 50 个字符' }]}
+          rules={{
+            maxLength: { value: 50, message: '昵称不能超过 50 个字符' },
+          }}
         >
           <Input placeholder="请输入昵称" />
-        </Form.Item>
+        </Form.Field>
 
-        <Form.Item label="邮箱">
+        <div className={styles.readonlyField}>
+          <label className={styles.fieldLabel}>邮箱</label>
           <Input
             value={profile.email || '未绑定'}
             disabled
@@ -55,37 +53,39 @@ const ProfileInfo = ({ profile, onUpdate }: ProfileInfoProps) => {
               profile.email_verified ? (
                 <span className={styles.verified}>已验证</span>
               ) : profile.email ? (
-                <Button type="link" size="small">
+                <Button type="button" variant="link" size="sm">
                   去验证
                 </Button>
               ) : (
-                <Button type="link" size="small">
+                <Button type="button" variant="link" size="sm">
                   绑定邮箱
                 </Button>
               )
             }
           />
-        </Form.Item>
+        </div>
 
-        <Form.Item label="手机号">
+        <div className={styles.readonlyField}>
+          <label className={styles.fieldLabel}>手机号</label>
           <Input
             value={profile.phone || '未绑定'}
             disabled
             suffix={
               profile.phone ? null : (
-                <Button type="link" size="small">
+                <Button type="button" variant="link" size="sm">
                   绑定手机
                 </Button>
               )
             }
           />
-        </Form.Item>
+        </div>
 
-        <Form.Item>
-          <Button type="primary" htmlType="submit" loading={loading}>
+        <div className={styles.formActions}>
+          <Button type="submit" disabled={loading}>
+            {loading ? <Spinner size="sm" /> : null}
             保存修改
           </Button>
-        </Form.Item>
+        </div>
       </Form>
     </div>
   );

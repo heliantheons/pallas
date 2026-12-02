@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { Button, Dropdown, Spin } from 'antd';
-import type { MenuProps, ButtonProps } from 'antd';
-import { LoadingOutlined, DownOutlined } from '@ant-design/icons';
+import { Button, DropdownMenu, Spinner } from '@heliannuuthus/ui';
+import type { DropdownMenuEntry } from '@heliannuuthus/ui';
+import { ChevronDown } from 'lucide-react';
 import type { Connection } from '@/types';
 import styles from './index.module.scss';
 
@@ -178,13 +178,6 @@ const IDPButton = ({
     [brand]
   );
 
-  const buttonStyles = useMemo<ButtonProps['styles']>(
-    () => ({
-      icon: { marginInlineEnd: 0 },
-    }),
-    []
-  );
-
   const buttonContent = (
     <div
       style={{
@@ -197,14 +190,7 @@ const IDPButton = ({
       }}
     >
       {loading ? (
-        <Spin
-          indicator={
-            <LoadingOutlined
-              spin
-              style={{ fontSize: 20, color: brand.color }}
-            />
-          }
-        />
+        <Spinner style={{ width: 20, height: 20, color: brand.color }} />
       ) : IconComponent ? (
         <IconComponent style={{ ...iconStyle, color: brand.color }} />
       ) : (
@@ -226,12 +212,12 @@ const IDPButton = ({
         </span>
       )}
       {strategy.length > 1 && (
-        <DownOutlined
+        <ChevronDown
+          size={10}
           style={{
             position: 'absolute',
             bottom: 4,
             right: 4,
-            fontSize: 8,
             color: 'rgba(255, 255, 255, 0.7)',
           }}
         />
@@ -242,10 +228,11 @@ const IDPButton = ({
   if (strategy.length <= 1) {
     return (
       <Button
-        type="text"
+        type="button"
+        variant="ghost"
         style={buttonStyle}
-        styles={buttonStyles}
         disabled={disabled || loading}
+        aria-label={displayName}
         onClick={() => handleClick(strategy[0])}
       >
         {buttonContent}
@@ -253,27 +240,27 @@ const IDPButton = ({
     );
   }
 
-  const menuItems: MenuProps['items'] = strategy.map((s) => ({
-    key: s,
+  const menuItems: DropdownMenuEntry[] = strategy.map((s) => ({
     label: <span className={styles.menuItem}>{strategyNames[s] || s}</span>,
-    onClick: () => handleClick(s),
+    onSelect: () => handleClick(s),
   }));
 
   return (
-    <Dropdown
-      menu={{ items: menuItems }}
-      trigger={['click']}
+    <DropdownMenu
+      items={menuItems}
       disabled={disabled || loading}
-    >
-      <Button
-        type="text"
-        style={buttonStyle}
-        styles={buttonStyles}
-        disabled={disabled || loading}
-      >
-        {buttonContent}
-      </Button>
-    </Dropdown>
+      trigger={
+        <Button
+          type="button"
+          variant="ghost"
+          style={buttonStyle}
+          disabled={disabled || loading}
+          aria-label={displayName}
+        >
+          {buttonContent}
+        </Button>
+      }
+    />
   );
 };
 

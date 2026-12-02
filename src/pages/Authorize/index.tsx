@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@heliannuuthus/ui/button';
-import { Spinner } from '@heliannuuthus/ui/spinner';
+import { Button, Spinner } from '@heliannuuthus/ui';
 import api, { isRedirectAction } from '@/services/api';
 import { getErrorMessage } from '@/utils/error';
 import { smartNavigate } from '@/utils/navigation';

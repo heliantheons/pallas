@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@heliannuuthus/ui/button';
-import { Input } from '@heliannuuthus/ui/input';
+import { Button, Input, Spinner } from '@heliannuuthus/ui';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import styles from './index.module.scss';
 
@@ -57,10 +56,10 @@ const PasswordInput = ({
         <Button
           type="submit"
           size="lg"
-          loading={loading}
-          disabled={disabled}
+          disabled={disabled || loading}
           className={styles.submitButton}
         >
+          {loading ? <Spinner size="sm" /> : null}
           登录
         </Button>
       </form>

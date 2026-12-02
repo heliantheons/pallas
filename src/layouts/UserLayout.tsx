@@ -1,4 +1,3 @@
-import { toast } from '@heliannuuthus/ui/toast';
 /**
  * 用户中心 Layout（iris 域名专用）
  *
@@ -10,15 +9,15 @@ import { toast } from '@heliannuuthus/ui/toast';
 
 import { useState, useEffect, useCallback } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Avatar, Button, Spin } from 'antd';
+import { Avatar, Button, Spinner, toast } from '@heliannuuthus/ui';
 import {
-  UserOutlined,
-  SafetyOutlined,
-  LinkOutlined,
-  LogoutOutlined,
-  RightOutlined,
-  CheckCircleFilled,
-} from '@ant-design/icons';
+  User,
+  ShieldCheck,
+  Link2,
+  LogOut,
+  ChevronRight,
+  CheckCircle2,
+} from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { getProfile } from '@/services/irisApi';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
@@ -119,7 +118,7 @@ const UserLayout = () => {
   if (!ready || !authenticated) {
     return (
       <div className={styles.loading}>
-        <Spin size="large" />
+        <Spinner size="lg" />
       </div>
     );
   }
@@ -127,7 +126,7 @@ const UserLayout = () => {
   if (loading) {
     return (
       <div className={styles.loading}>
-        <Spin size="large" />
+        <Spinner size="lg" />
       </div>
     );
   }
@@ -137,19 +136,19 @@ const UserLayout = () => {
       key: 'profile',
       title: '个人信息',
       description: '头像与基本资料',
-      icon: <UserOutlined />,
+      icon: <User size={16} aria-hidden="true" />,
     },
     {
       key: 'security',
       title: '安全设置',
       description: '多重验证与安全密钥',
-      icon: <SafetyOutlined />,
+      icon: <ShieldCheck size={16} aria-hidden="true" />,
     },
     {
       key: 'linked',
       title: '关联账号',
       description: '第三方登录身份',
-      icon: <LinkOutlined />,
+      icon: <Link2 size={16} aria-hidden="true" />,
     },
   ];
 
@@ -162,7 +161,7 @@ const UserLayout = () => {
           <span>账户中心</span>
         </div>
         <span className={styles.secureLabel}>
-          <CheckCircleFilled /> 安全连接
+          <CheckCircle2 size={14} aria-hidden="true" /> 安全连接
         </span>
       </header>
 
@@ -172,9 +171,10 @@ const UserLayout = () => {
             <div className={styles.userHeader}>
               <div className={styles.avatarSection} aria-hidden="true">
                 <Avatar
-                  size={72}
+                  alt={profile.nickname || '用户'}
                   src={profile.picture}
-                  icon={<UserOutlined />}
+                  fallback={<User size={28} aria-hidden="true" />}
+                  style={{ width: 72, height: 72 }}
                   className={styles.avatar}
                 />
                 <span className={styles.onlineDot} />
@@ -207,18 +207,22 @@ const UserLayout = () => {
                   <strong>{item.title}</strong>
                   <small>{item.description}</small>
                 </span>
-                <RightOutlined className={styles.navArrow} />
+                <ChevronRight
+                  size={14}
+                  className={styles.navArrow}
+                  aria-hidden="true"
+                />
               </button>
             ))}
           </nav>
 
           <Button
-            type="text"
-            danger
-            icon={<LogoutOutlined />}
+            type="button"
+            variant="ghost"
             onClick={handleLogout}
             className={styles.logoutBtn}
           >
+            <LogOut size={16} aria-hidden="true" />
             退出登录
           </Button>
         </aside>

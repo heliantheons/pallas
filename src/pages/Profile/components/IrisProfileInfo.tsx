@@ -1,4 +1,3 @@
-import { toast } from '@heliannuuthus/ui/toast';
 /**
  * iris 域名下的个人信息页面（/u）
  *
@@ -6,14 +5,8 @@ import { toast } from '@heliannuuthus/ui/toast';
  */
 
 import { useState } from 'react';
-import { Form, Input, Button, Avatar } from 'antd';
-import {
-  CheckCircleFilled,
-  IdcardOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { Avatar, Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
+import { CheckCircle2, IdCard, Mail, Phone, User } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { updateProfile } from '@/services/irisApi';
 import { showError } from '@/utils/error';
@@ -29,7 +22,12 @@ interface UserLayoutContext {
 const IrisProfileInfo = () => {
   const { profile, reloadProfile } = useOutletContext<UserLayoutContext>();
   const { auth } = useAuth();
-  const [form] = Form.useForm();
+  const form = Form.useForm<UpdateProfileRequest>({
+    defaultValues: {
+      nickname: profile?.nickname ?? '',
+      picture: profile?.picture ?? '',
+    },
+  });
   const [loading, setLoading] = useState(false);
 
   if (!profile) return null;
@@ -49,49 +47,46 @@ const IrisProfileInfo = () => {
 
   return (
     <div className={styles.container}>
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={{
-          nickname: profile.nickname,
-          picture: profile.picture,
-        }}
-        onFinish={handleSubmit}
-        className={styles.form}
-      >
+      <Form form={form} onSubmit={handleSubmit} className={styles.form}>
         <section className={styles.profileCard}>
           <div className={styles.avatarPreview}>
-            <Avatar size={68} src={profile.picture} icon={<UserOutlined />} />
+            <Avatar
+              alt={profile.nickname || '用户'}
+              src={profile.picture}
+              fallback={<User size={26} aria-hidden="true" />}
+              style={{ width: 68, height: 68 }}
+              className={styles.avatar}
+            />
             <div>
               <strong>公开资料</strong>
               <span>这些信息会显示在使用统一身份的服务中。</span>
             </div>
           </div>
-          <Form.Item
+          <Form.Field
             label="昵称"
             name="nickname"
-            rules={[{ max: 50, message: '昵称不能超过 50 个字符' }]}
-          >
-            <Input prefix={<UserOutlined />} placeholder="请输入昵称" />
-          </Form.Item>
-          <Form.Item
-            label="头像地址"
-            name="picture"
-            rules={[
-              {
-                type: 'url',
-                warningOnly: true,
-                message: '请输入完整的图片地址',
-              },
-            ]}
+            rules={{
+              maxLength: { value: 50, message: '昵称不能超过 50 个字符' },
+            }}
           >
             <Input
-              prefix={<IdcardOutlined />}
+              prefix={<User size={15} aria-hidden="true" />}
+              placeholder="请输入昵称"
+            />
+          </Form.Field>
+          <Form.Field label="头像地址" name="picture">
+            <Input
+              prefix={<IdCard size={15} aria-hidden="true" />}
               placeholder="https://example.com/avatar.png"
             />
-          </Form.Item>
+          </Form.Field>
           <div className={styles.formActions}>
-            <Button type="primary" htmlType="submit" loading={loading}>
+            <Button
+              type="submit"
+              disabled={loading}
+              className={styles.submitBtn}
+            >
+              {loading ? <Spinner size="sm" /> : null}
               保存修改
             </Button>
           </div>
@@ -109,20 +104,20 @@ const IrisProfileInfo = () => {
         <dl>
           <div>
             <dt>
-              <MailOutlined /> 邮箱
+              <Mail size={14} aria-hidden="true" /> 邮箱
             </dt>
             <dd>
               {profile.email || '未绑定'}
               {profile.email_verified && (
                 <span className={styles.verified}>
-                  <CheckCircleFilled /> 已验证
+                  <CheckCircle2 size={12} aria-hidden="true" /> 已验证
                 </span>
               )}
             </dd>
           </div>
           <div>
             <dt>
-              <PhoneOutlined /> 手机号
+              <Phone size={14} aria-hidden="true" /> 手机号
             </dt>
             <dd>{profile.phone || '未绑定'}</dd>
           </div>

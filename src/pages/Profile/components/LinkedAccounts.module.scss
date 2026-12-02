@@ -14,12 +14,6 @@
 
 .card {
   border-radius: $radius-md;
-
-  :global {
-    .ant-card-head {
-      border-bottom: 1px solid $border-light;
-    }
-  }
 }
 
 .identityList {

@@ -18,16 +18,15 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@heliannuuthus/ui": "github:heliannuuthus/ui#c7a2c5034643273eb51fe64ecdf505cf1f7b9937",
-    "@ant-design/icons": "^6.1.0",
+    "@heliannuuthus/ui": "https://github.com/heliannuuthus/ui/releases/download/v0.1.0/heliannuuthus-ui-0.1.0.tgz",
     "@heliantheons/aegis-ts": "^2.0.0",
     "@marsidev/react-turnstile": "^1.4.2",
     "ahooks": "^3.9.7",
-    "antd": "^6.0.0",
     "axios": "^1.18.1",
     "clsx": "^2.1.1",
     "js-cookie": "^3.0.6",
     "lucide-react": "^0.468.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-router-dom": "^7.18.1",

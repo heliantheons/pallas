@@ -42,7 +42,7 @@ pnpm format:check
 - API 调用必须走 `src/services/`，不要在组件中直接拼底层请求。
 - 与 Aegis 后端交互时，优先使用 IdP entry / challenge / MFA 的现有服务封装。
 - OAuth authorize 路径、回调参数、returnTo、state 校验不要随意改语义。
-- 通用、领域无关的 UI primitive 归 `heliannuuthus/ui` 独立仓库维护，通过 `@heliannuuthus/ui/<component>` 显式子路径导入。
+- 通用、领域无关的 UI primitive 归 `heliannuuthus/ui` 独立仓库维护，通过 `@heliannuuthus/ui` 根入口导入（样式通过 `@heliannuuthus/ui/styles.css` 引入）。
 - 开发前先检查 `@heliannuuthus/ui`；缺少基础组件或扩展点时，先在独立 `ui` 仓库补齐 API、文档与验证，再升级 Pallas 依赖，禁止在 Pallas 本地新增平行 primitive。
 - 公共组件 API 以 Ant Design 的成熟度为设计参照，包括稳定命名、受控/非受控模式、ref、事件、尺寸、状态、组合与扩展点；这不允许引入 Ant Design 或实现兼容 facade。
 - shadcn/ui 是组件配方，不是依赖命名空间；业务组件不得暴露 Radix 或 shadcn 来源细节。
