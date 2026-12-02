@@ -1,27 +1,14 @@
 /**
- * 域名感知配置
+ * 应用环境与 Iris 用户中心配置
  *
- * pallas 同时服务两个域名：
- * - aegis.heliannuuthus.com → 认证 UI（Cookie 认证）
- * - iris.heliannuuthus.com  → 用户中心 UI（OAuth Bearer Token 认证）
+ * 认证页面（/authorize、/login、/binding）与用户中心（/u、/auth/callback）
+ * 统一挂载在同一 Aegis Origin 下（如 https://aegis.heliannuuthus.com），
+ * 以便安全设置页注册 Passkey 后写入的 localStorage 提示可被登录页直接读取。
  */
 
-const AEGIS_HOSTNAME = 'aegis.heliannuuthus.com';
-const IRIS_HOSTNAME = 'iris.heliannuuthus.com';
-
-/** 当前是否为 iris 域名 */
-export function isIrisDomain(): boolean {
-  return window.location.hostname === IRIS_HOSTNAME;
-}
-
-/** 当前是否为 aegis 域名 */
-export function isAegisDomain(): boolean {
-  return window.location.hostname === AEGIS_HOSTNAME;
-}
-
-/** aegis 认证服务地址（用于 aegis-ts endpoint） */
+/** aegis 认证服务地址（与当前站点同源，用于 aegis-ts endpoint） */
 export function getAegisEndpoint(): string {
-  return `${window.location.protocol}//${AEGIS_HOSTNAME}`;
+  return window.location.origin;
 }
 
 /** Iris API 基础地址（网关将 /api/ 原样转发给 Aegis） */

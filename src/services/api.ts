@@ -12,17 +12,6 @@ import type {
   IDPInitiateResponse,
   AuthError,
   AuthContext,
-  UserProfile,
-  UpdateProfileRequest,
-  MFAStatusResponse,
-  CompleteMFARequest,
-  SetupMFARequest,
-  SetupTOTPResponse,
-  SetupWebAuthnBeginResponse,
-  SetupWebAuthnFinishResponse,
-  UpdateMFARequest,
-  DeleteMFARequest,
-  Identity,
   IdentifyResponse,
   ConfirmIdentifyRequest,
 } from '@/types';
@@ -155,93 +144,6 @@ export const initiateIDP = async (
     '/idps',
     data
   );
-  return response.data;
-};
-
-// ==================== 用户个人中心 API ====================
-
-/**
- * 获取用户资料
- */
-export const getProfile = async (): Promise<UserProfile> => {
-  const response = await api.get<UserProfile>('/profile');
-  return response.data;
-};
-
-/**
- * 更新用户资料
- */
-export const updateProfile = async (
-  data: UpdateProfileRequest
-): Promise<UserProfile> => {
-  const response = await api.patch<UserProfile>('/profile', data);
-  return response.data;
-};
-
-/**
- * 获取 MFA 状态
- */
-export const getMFAStatus = async (): Promise<MFAStatusResponse> => {
-  const response = await api.get<MFAStatusResponse>('/mfa');
-  return response.data;
-};
-
-/**
- * 设置 MFA
- */
-export const setupMFA = async (
-  data: SetupMFARequest
-): Promise<SetupTOTPResponse | SetupWebAuthnBeginResponse> => {
-  const response = await api.post('/mfa', data);
-  return response.data;
-};
-
-/**
- * 完成 MFA 绑定
- */
-export const completeMFA = async (
-  uid: string,
-  data: CompleteMFARequest
-): Promise<{ success: boolean } | SetupWebAuthnFinishResponse> => {
-  const response = await api.post(`/mfa/${encodeURIComponent(uid)}`, data);
-  return response.data;
-};
-
-/**
- * 更新 MFA 状态（启用/禁用）
- */
-export const updateMFA = async (
-  data: UpdateMFARequest
-): Promise<{ success: boolean }> => {
-  const response = await api.patch('/mfa', data);
-  return response.data;
-};
-
-/**
- * 删除 MFA
- */
-export const deleteMFA = async (
-  data: DeleteMFARequest
-): Promise<{ success: boolean }> => {
-  const response = await api.delete('/mfa', { data });
-  return response.data;
-};
-
-/**
- * 获取绑定的第三方身份
- */
-export const getIdentities = async (): Promise<{ identities: Identity[] }> => {
-  const response = await api.get('/identities');
-  return response.data;
-};
-
-/**
- * 解绑第三方身份
- */
-export const unbindIdentity = async (
-  idp: string
-): Promise<{ success: boolean }> => {
-  const response = await api.delete(`/identities/${idp}`);
   return response.data;
 };
 

@@ -12,6 +12,6 @@ Pallas is the human-facing authentication UI for Aegis: login, OAuth consent, ca
 
 登录和账号绑定遇到认证流程过期时，统一弹窗提示，用户点击“重新加载”后刷新当前页面；重复过期错误合并为一个弹窗。认证上下文仅提供应用和服务展示信息，前端不缓存授权请求，也不自动重发 `/api/authorize`。因为所有接入应用均为自有应用，不保留第三方 `/consent` 授权同意页。
 
-开发环境的 Vite `/api` 代理兼容内部 XHR 与 OAuth 回调请求。生产容器提供 SPA 静态页面，前置网关在 SPA fallback 前把 `/api/`（包括 discovery、authorize、token、JWKS 和 profile）与上游 OAuth callback 路由到 Aegis；`/authorize`、`/login`、`/binding` 由 Pallas 提供。
+开发环境的 Vite `/api` 代理兼容内部 XHR 与 OAuth 回调请求。生产容器提供 SPA 静态页面，前置网关在 SPA fallback 前把 `/api/`（包括 discovery、authorize、token、JWKS 和 profile）与上游 OAuth callback 路由到 Aegis；`/authorize`、`/login`、`/binding`、`/u` 及 `/auth/callback` 由 Pallas 在同一 Aegis 域名下提供。
 
 运行 `pnpm install --frozen-lockfile` 后执行 `pnpm type-check`、`pnpm lint`、`pnpm build`；部署时与 Aegis 的 OIDC 端点和 `@heliantheons/aegis-ts@^2.0.0` 协调上线。

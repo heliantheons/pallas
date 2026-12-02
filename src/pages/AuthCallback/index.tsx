@@ -1,5 +1,5 @@
 /**
- * OAuth 回调页面（iris 域名专用）
+ * OAuth 回调页面（Iris 用户中心）
  * 路由: /auth/callback
  *
  * 处理 aegis-ts 的 OAuth2 PKCE 回调：
