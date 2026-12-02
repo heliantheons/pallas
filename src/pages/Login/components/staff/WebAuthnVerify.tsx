@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button, Spinner, toast } from '@heliannuuthus/ui';
 import { ArrowLeft, KeyRound } from 'lucide-react';
 import type {
@@ -151,42 +151,12 @@ const WebAuthnVerify = ({
     performWebAuthnLogin();
   }, [performWebAuthnLogin]);
 
-  const backButtonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6,
-      background: 'none',
-      border: 'none',
-      padding: 0,
-      marginBottom: 20,
-      fontSize: 14,
-      color: '#6b7280',
-      height: 'auto',
-      boxShadow: 'none',
-    }),
-    []
-  );
-
-  const primaryButtonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      height: 44,
-      fontSize: 15,
-      fontWeight: 500,
-      borderRadius: 10,
-      background: '#0066ff',
-      border: 'none',
-      boxShadow: 'none',
-    }),
-    []
-  );
-
   // 验证中状态
   if (viewState === 'verifying' && isLoading) {
     return (
       <div className={styles.centerContent}>
         <div className={styles.webauthnIcon}>
-          <KeyRound size={32} color="#0066ff" aria-hidden="true" />
+          <KeyRound size={28} aria-hidden="true" />
         </div>
         <h3 className={styles.webauthnTitle}>安全密钥验证</h3>
         <p className={styles.webauthnHint}>
@@ -203,7 +173,7 @@ const WebAuthnVerify = ({
       <Button
         type="button"
         variant="link"
-        style={backButtonStyle}
+        className={styles.backButton}
         onClick={onBack}
       >
         <ArrowLeft size={14} aria-hidden="true" />
@@ -211,12 +181,10 @@ const WebAuthnVerify = ({
       </Button>
 
       <div className={styles.centerContent}>
-        <div className={styles.webauthnIcon}>
-          <KeyRound
-            size={32}
-            color={viewState === 'error' ? '#ef4444' : '#0066ff'}
-            aria-hidden="true"
-          />
+        <div
+          className={`${styles.webauthnIcon} ${viewState === 'error' ? styles.webauthnIconError : ''}`}
+        >
+          <KeyRound size={28} aria-hidden="true" />
         </div>
         <h3 className={styles.webauthnTitle}>
           {viewState === 'error' ? '验证失败' : '安全密钥验证'}
@@ -230,7 +198,7 @@ const WebAuthnVerify = ({
         block
         disabled={isLoading}
         onClick={handleRetry}
-        style={primaryButtonStyle}
+        className={styles.submitButton}
       >
         {isLoading ? <Spinner size="sm" /> : null}
         重试

@@ -1,21 +1,33 @@
-// Staff 登录组件样式
+// Staff 登录组件样式（Warm Stone + Cobalt）
+$ink: #18181b;
+$ink-secondary: #5c5b57;
+$ink-muted: #8b8982;
+$border: #e6e4de;
+$border-strong: #d5d2c9;
+$surface: #ffffff;
+$surface-subtle: #f5f4f0;
+$accent: #364fc7;
+$accent-hover: #2b41a8;
+$accent-soft: #eef2ff;
+$danger: #dc2626;
+$danger-soft: #fef2f2;
 
 .container {
   width: 100%;
 }
 
 .stepContainer {
-  animation: slideInRight 0.3s ease;
+  animation: slideInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stepContainerBack {
-  animation: slideInLeft 0.3s ease;
+  animation: slideInLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(40px);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
@@ -26,7 +38,7 @@
 @keyframes slideInLeft {
   from {
     opacity: 0;
-    transform: translateX(-40px);
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
@@ -38,23 +50,62 @@
   width: 100%;
 }
 
-.divider {
-  display: flex;
-  align-items: center;
-  margin: 20px 0;
+.submitButton {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: none;
+  background: $accent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: none;
+  transition: background-color 0.16s ease;
 
-  &::before,
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #e5e7eb;
+  &:hover:not(:disabled) {
+    background: $accent-hover;
   }
 
-  span {
-    padding: 0 16px;
-    font-size: 13px;
-    color: #9ca3af;
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(54, 79, 199, 0.18);
+  }
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  padding: 0;
+  margin-bottom: 18px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: $ink-secondary;
+  transition: color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    color: $ink;
+    text-decoration: none;
+  }
+}
+
+.passwordToggle {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  color: $ink-muted;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $ink-secondary;
   }
 }
 
@@ -62,56 +113,74 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 16px;
-  background: #f9fafb;
+  padding: 10px 14px;
+  background: $surface-subtle;
+  border: 1px solid $border;
   border-radius: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .email {
-  font-size: 14px;
-  color: #374151;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: $ink;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .optionsTitle {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
-  color: #374151;
-  margin: 0 0 16px;
+  color: $ink-secondary;
+  margin: 0 0 14px;
   text-align: center;
 }
 
 .optionsList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.captchaWrapper {
-  margin-top: 16px;
+.optionButton {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid $border;
+  background: $surface;
+  color: $ink;
+  font-size: 14px;
+  font-weight: 500;
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 8px;
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: $surface-subtle;
+    border-color: $border-strong;
+  }
 }
 
-// 居中内容容器
 .centerContent {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 0;
+  padding: 20px 0 8px;
   text-align: center;
 }
 
-// 发送中的加载动画
 .sendingSpinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid #e5e7eb;
-  border-top-color: #0066ff;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid $border;
+  border-top-color: $accent;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-bottom: 16px;
@@ -123,47 +192,41 @@
   }
 }
 
-.sendingText {
-  font-size: 14px;
-  color: #6b7280;
-  margin: 0;
-}
-
-// Captcha 提示文字
-.captchaHint {
-  font-size: 14px;
-  color: #6b7280;
-  margin: 0 0 20px;
-  text-align: center;
-}
-
-// WebAuthn 验证样式
 .webauthnIcon {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: #f0f7ff;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: $accent-soft;
+  color: $accent;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
 }
 
+.webauthnIconError {
+  background: $danger-soft;
+  color: $danger;
+}
+
 .webauthnTitle {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  color: #111827;
-  margin: 0 0 8px;
+  color: $ink;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
 }
 
 .webauthnHint {
-  font-size: 14px;
-  color: #6b7280;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: $ink-secondary;
   margin: 0 0 20px;
 }
 
 .errorHint {
-  font-size: 14px;
-  color: #ef4444;
-  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: $danger;
+  margin: 0 0 18px;
 }

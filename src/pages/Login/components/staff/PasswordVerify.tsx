@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import { Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
 import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import type {
@@ -134,23 +134,6 @@ const PasswordVerify = ({
     [performLogin, onError]
   );
 
-  const backButtonStyle = useMemo<React.CSSProperties>(
-    () => ({
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6,
-      background: 'none',
-      border: 'none',
-      padding: 0,
-      marginBottom: 20,
-      fontSize: 14,
-      color: '#6b7280',
-      height: 'auto',
-      boxShadow: 'none',
-    }),
-    []
-  );
-
   if (viewState === 'captcha' && captchaConfig) {
     return (
       <CaptchaStep
@@ -166,7 +149,7 @@ const PasswordVerify = ({
       <Button
         type="button"
         variant="link"
-        style={backButtonStyle}
+        className={styles.backButton}
         onClick={onBack}
       >
         <ArrowLeft size={14} aria-hidden="true" />
@@ -187,15 +170,7 @@ const PasswordVerify = ({
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
                 aria-label={showPassword ? '隐藏密码' : '显示密码'}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  padding: 0,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  color: 'inherit',
-                  cursor: 'pointer',
-                }}
+                className={styles.passwordToggle}
               >
                 {showPassword ? (
                   <EyeOff size={16} aria-hidden="true" />
@@ -215,7 +190,7 @@ const PasswordVerify = ({
           size="lg"
           block
           disabled={isLoading}
-          style={{ marginTop: 8 }}
+          className={styles.submitButton}
         >
           {isLoading ? <Spinner size="sm" /> : null}
           登录
