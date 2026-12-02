@@ -14,12 +14,6 @@
 
 .card {
   border-radius: $radius-md;
-
-  :global {
-    .ant-card-head {
-      border-bottom: 1px solid $border-light;
-    }
-  }
 }
 
 .cardTitle {
@@ -136,10 +130,4 @@
   font-size: $text-xl;
   font-family: $font-mono;
   letter-spacing: 0.5em;
-
-  :global {
-    .ant-input {
-      text-align: center;
-    }
-  }
 }

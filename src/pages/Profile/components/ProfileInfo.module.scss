@@ -26,7 +26,7 @@
   margin-bottom: 24px;
   padding-bottom: 20px;
   border-bottom: 1px solid $border-light;
-  :global(.ant-avatar) {
+  .avatar {
     flex: none;
     background: $gradient-primary;
     box-shadow: 0 8px 18px rgba($primary-color, 0.18);
@@ -46,31 +46,25 @@
     line-height: 1.5;
   }
 }
-.form {
-  :global {
-    .ant-form-item-label > label {
-      color: $text-secondary;
-      font-size: $text-xs;
-      font-weight: $font-semibold;
-    }
-    .ant-input-affix-wrapper {
-      border-radius: 10px;
-    }
-    .ant-input-prefix {
-      margin-right: 10px;
-      color: $text-muted;
-    }
-  }
+.readonlyField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fieldLabel {
+  color: $text-secondary;
+  font-size: $text-xs;
+  font-weight: $font-semibold;
 }
 .formActions {
   display: flex;
   justify-content: flex-end;
   padding-top: 4px;
-  :global(.ant-btn) {
-    min-width: 112px;
-    border-radius: 10px;
-    box-shadow: 0 6px 14px rgba($primary-color, 0.18);
-  }
+}
+.submitBtn {
+  min-width: 112px;
+  border-radius: 10px;
+  box-shadow: 0 6px 14px rgba($primary-color, 0.18);
 }
 .contactCard {
   header {
@@ -149,7 +143,7 @@
   .avatarPreview {
     align-items: flex-start;
   }
-  .formActions :global(.ant-btn) {
+  .submitBtn {
     width: 100%;
   }
   .contactCard dl > div {

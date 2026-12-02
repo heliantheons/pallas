@@ -1,4 +1,4 @@
-import { toast } from '@heliannuuthus/ui/toast';
+import { toast } from '@heliannuuthus/ui';
 import type { AuthError } from '@/types';
 
 /**
@@ -30,7 +30,7 @@ export function getErrorMessage(error: AuthError): string {
 }
 
 /**
- * 显示错误消息（使用 antd message）
+ * 显示错误消息（使用 @heliannuuthus/ui toast）
  */
 export function showError(error: unknown): void {
   const err = error as AuthError;

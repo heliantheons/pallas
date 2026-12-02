@@ -1,11 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Button } from 'antd';
-import {
-  ArrowLeftOutlined,
-  MailOutlined,
-  LockOutlined,
-  KeyOutlined,
-} from '@ant-design/icons';
+import { Button } from '@heliannuuthus/ui';
+import { ArrowLeft, Mail, Lock, KeyRound } from 'lucide-react';
 import type {
   ChallengeResponse,
   LoginResponse,
@@ -166,11 +161,12 @@ const VerifyStep = ({
   return (
     <div>
       <Button
-        type="link"
+        type="button"
+        variant="link"
         style={backButtonStyle}
-        icon={<ArrowLeftOutlined style={{ fontSize: 12 }} />}
         onClick={onBack}
       >
+        <ArrowLeft size={14} aria-hidden="true" />
         更换账号
       </Button>
 
@@ -183,36 +179,42 @@ const VerifyStep = ({
       <div className={styles.optionsList}>
         {hasPassword && (
           <Button
-            size="large"
+            type="button"
+            variant="outline"
+            size="lg"
             block
-            icon={<LockOutlined style={{ fontSize: 16, marginRight: 8 }} />}
             onClick={() => setViewState('password')}
             style={optionButtonStyle}
           >
+            <Lock size={16} aria-hidden="true" />
             密码登录
           </Button>
         )}
 
         {hasEmailOTP && (
           <Button
-            size="large"
+            type="button"
+            variant="outline"
+            size="lg"
             block
-            icon={<MailOutlined style={{ fontSize: 16, marginRight: 8 }} />}
             onClick={() => setViewState('email-code')}
             style={optionButtonStyle}
           >
+            <Mail size={16} aria-hidden="true" />
             验证码登录
           </Button>
         )}
 
         {hasWebAuthn && (
           <Button
-            size="large"
+            type="button"
+            variant="outline"
+            size="lg"
             block
-            icon={<KeyOutlined style={{ fontSize: 16, marginRight: 8 }} />}
             onClick={() => setViewState('webauthn')}
             style={optionButtonStyle}
           >
+            <KeyRound size={16} aria-hidden="true" />
             安全密钥登录
           </Button>
         )}

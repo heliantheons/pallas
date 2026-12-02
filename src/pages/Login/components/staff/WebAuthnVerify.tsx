@@ -1,7 +1,6 @@
-import { toast } from '@heliannuuthus/ui/toast';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Button } from 'antd';
-import { ArrowLeftOutlined, KeyOutlined } from '@ant-design/icons';
+import { Button, Spinner, toast } from '@heliannuuthus/ui';
+import { ArrowLeft, KeyRound } from 'lucide-react';
 import type {
   ChallengeResponse,
   LoginResponse,
@@ -187,7 +186,7 @@ const WebAuthnVerify = ({
     return (
       <div className={styles.centerContent}>
         <div className={styles.webauthnIcon}>
-          <KeyOutlined style={{ fontSize: 32, color: '#0066ff' }} />
+          <KeyRound size={32} color="#0066ff" aria-hidden="true" />
         </div>
         <h3 className={styles.webauthnTitle}>安全密钥验证</h3>
         <p className={styles.webauthnHint}>
@@ -202,21 +201,21 @@ const WebAuthnVerify = ({
   return (
     <div>
       <Button
-        type="link"
+        type="button"
+        variant="link"
         style={backButtonStyle}
-        icon={<ArrowLeftOutlined style={{ fontSize: 12 }} />}
         onClick={onBack}
       >
+        <ArrowLeft size={14} aria-hidden="true" />
         其他方式
       </Button>
 
       <div className={styles.centerContent}>
         <div className={styles.webauthnIcon}>
-          <KeyOutlined
-            style={{
-              fontSize: 32,
-              color: viewState === 'error' ? '#ef4444' : '#0066ff',
-            }}
+          <KeyRound
+            size={32}
+            color={viewState === 'error' ? '#ef4444' : '#0066ff'}
+            aria-hidden="true"
           />
         </div>
         <h3 className={styles.webauthnTitle}>
@@ -226,13 +225,14 @@ const WebAuthnVerify = ({
       </div>
 
       <Button
-        type="primary"
-        size="large"
+        type="button"
+        size="lg"
         block
-        loading={isLoading}
+        disabled={isLoading}
         onClick={handleRetry}
         style={primaryButtonStyle}
       >
+        {isLoading ? <Spinner size="sm" /> : null}
         重试
       </Button>
     </div>

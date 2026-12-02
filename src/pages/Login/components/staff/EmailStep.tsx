@@ -1,5 +1,5 @@
-import { Form, Input, Button } from 'antd';
-import { MailOutlined } from '@ant-design/icons';
+import { Button, Form, Input, Spinner } from '@heliannuuthus/ui';
+import { Mail } from 'lucide-react';
 import styles from './index.module.scss';
 
 interface EmailStepProps {
@@ -19,50 +19,46 @@ const EmailStep = ({
   initialEmail,
   onSubmit,
 }: EmailStepProps) => {
-  const [form] = Form.useForm();
+  const form = Form.useForm<{ email: string }>({
+    defaultValues: { email: initialEmail ?? '' },
+  });
 
   const handleSubmit = (values: { email: string }) => {
-    onSubmit(values.email);
+    onSubmit(values.email.trim());
   };
 
   return (
     <div>
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={{ email: initialEmail }}
-        onFinish={handleSubmit}
-        className={styles.form}
-      >
-        <Form.Item
+      <Form form={form} onSubmit={handleSubmit} className={styles.form}>
+        <Form.Field
           name="email"
-          rules={[
-            { required: true, message: '请输入邮箱' },
-            { type: 'email', message: '请输入有效的邮箱地址' },
-          ]}
+          rules={{
+            required: '请输入邮箱',
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: '请输入有效的邮箱地址',
+            },
+          }}
         >
           <Input
-            size="large"
-            prefix={<MailOutlined />}
+            type="email"
+            prefix={<Mail size={16} aria-hidden="true" />}
             placeholder="邮箱地址"
             disabled={disabled}
             autoComplete="email webauthn"
           />
-        </Form.Item>
+        </Form.Field>
 
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            size="large"
-            block
-            loading={loading}
-            disabled={disabled}
-            className={styles.submitButton}
-          >
-            下一步
-          </Button>
-        </Form.Item>
+        <Button
+          type="submit"
+          size="lg"
+          block
+          disabled={disabled || loading}
+          className={styles.submitButton}
+        >
+          {loading ? <Spinner size="sm" /> : null}
+          下一步
+        </Button>
       </Form>
     </div>
   );

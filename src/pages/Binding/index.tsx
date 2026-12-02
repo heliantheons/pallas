@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Button, Card, Avatar, Typography, Flex, Spin } from 'antd';
-import { UserOutlined } from '@ant-design/icons';
+import {
+  Avatar,
+  Button,
+  Card,
+  Spinner,
+  Stack,
+  Typography,
+} from '@heliannuuthus/ui';
+import { User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { getIdentifyContext, confirmIdentify } from '@/services/api';
@@ -102,9 +109,9 @@ function BindingPage() {
 
   if (loading) {
     return (
-      <Flex justify="center" align="center" style={{ minHeight: '100vh' }}>
-        <Spin size="large" />
-      </Flex>
+      <Stack justify="center" align="center" style={{ minHeight: '100vh' }}>
+        <Spinner size="lg" />
+      </Stack>
     );
   }
 
@@ -118,48 +125,51 @@ function BindingPage() {
   const displayName = user?.nickname || '未知用户';
 
   return (
-    <Flex
+    <Stack
       justify="center"
       align="center"
       style={{ minHeight: '100vh', padding: 24, background: '#f5f7fb' }}
     >
       <Card style={{ width: 380 }}>
-        <Flex vertical align="center" gap={16}>
+        <Stack orientation="vertical" align="center" gap={16}>
           <Avatar
-            size={64}
+            alt={displayName}
             src={user?.picture}
-            icon={!user?.picture && <UserOutlined />}
+            fallback={<User size={28} aria-hidden="true" />}
+            style={{ width: 64, height: 64 }}
           />
           <Title level={5} style={{ margin: 0 }}>
             {displayName}
           </Title>
-          <Text type="secondary" style={{ textAlign: 'center' }}>
+          <Text tone="muted" style={{ textAlign: 'center' }}>
             您的 {connectionName} 账户与该已有账户匹配，确认关联后可使用{' '}
             {connectionName} 直接登录。
           </Text>
-          <Flex vertical gap={8} style={{ width: '100%', marginTop: 8 }}>
+          <Stack orientation="vertical" gap={8} block style={{ marginTop: 8 }}>
             <Button
-              type="primary"
-              size="large"
+              type="button"
+              size="lg"
               block
               onClick={handleConfirm}
-              loading={submitting}
+              disabled={submitting}
             >
+              {submitting ? <Spinner size="sm" /> : null}
               确认关联
             </Button>
             <Button
-              type="text"
-              size="large"
+              type="button"
+              variant="ghost"
+              size="lg"
               block
               onClick={handleCancel}
               disabled={submitting}
             >
               取消
             </Button>
-          </Flex>
-        </Flex>
+          </Stack>
+        </Stack>
       </Card>
-    </Flex>
+    </Stack>
   );
 }
 

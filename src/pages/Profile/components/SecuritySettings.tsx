@@ -1,12 +1,16 @@
-import { toast } from '@heliannuuthus/ui/toast';
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Button, Modal, Input, QRCode, Spin, Empty } from 'antd';
 import {
-  SafetyOutlined,
-  KeyOutlined,
-  DeleteOutlined,
-  PlusOutlined,
-} from '@ant-design/icons';
+  AlertDialog,
+  Button,
+  Card,
+  Dialog,
+  Empty,
+  Input,
+  Spinner,
+  toast,
+} from '@heliannuuthus/ui';
+import { ShieldCheck, KeyRound, Trash2, Plus } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { getMFAStatus, setupMFA, completeMFA, deleteMFA } from '@/services/api';
 import {
   convertAttestationResponse,
@@ -111,23 +115,13 @@ const SecuritySettings = () => {
   };
 
   const handleDeleteTOTP = async () => {
-    Modal.confirm({
-      title: '确认删除',
-      content:
-        '删除 TOTP 后，您将无法使用验证器应用进行二次验证。确定要删除吗？',
-      okText: '确认删除',
-      okType: 'danger',
-      cancelText: '取消',
-      onOk: async () => {
-        try {
-          await deleteMFA({ type: 'totp' });
-          toast.success('TOTP 已删除');
-          loadMFAStatus();
-        } catch (error: unknown) {
-          showError(error);
-        }
-      },
-    });
+    try {
+      await deleteMFA({ type: 'totp' });
+      toast.success('TOTP 已删除');
+      loadMFAStatus();
+    } catch (error: unknown) {
+      showError(error);
+    }
   };
 
   // ==================== WebAuthn ====================
@@ -182,37 +176,28 @@ const SecuritySettings = () => {
   };
 
   const handleDeleteWebAuthn = async (credentialId: string) => {
-    Modal.confirm({
-      title: '确认删除',
-      content: '删除此安全密钥后，您将无法使用它进行登录。确定要删除吗？',
-      okText: '确认删除',
-      okType: 'danger',
-      cancelText: '取消',
-      onOk: async () => {
-        try {
-          await deleteMFA({ type: 'webauthn', credential_id: credentialId });
-          toast.success('安全密钥已删除');
+    try {
+      await deleteMFA({ type: 'webauthn', credential_id: credentialId });
+      toast.success('安全密钥已删除');
 
-          // 如果删除后没有剩余的 passkey/webauthn 凭证，清除本地缓存
-          const remaining = webauthnCredentials?.filter(
-            (c) => c.credential_id !== credentialId
-          );
-          if (!remaining || remaining.length === 0) {
-            passkeyUserCache.clear(IRIS_AUTH_CONFIG.domainId);
-          }
+      // 如果删除后没有剩余的 passkey/webauthn 凭证，清除本地缓存
+      const remaining = webauthnCredentials?.filter(
+        (c) => c.credential_id !== credentialId
+      );
+      if (!remaining || remaining.length === 0) {
+        passkeyUserCache.clear(IRIS_AUTH_CONFIG.domainId);
+      }
 
-          loadMFAStatus();
-        } catch (error: unknown) {
-          showError(error);
-        }
-      },
-    });
+      loadMFAStatus();
+    } catch (error: unknown) {
+      showError(error);
+    }
   };
 
   if (loading) {
     return (
       <div className={styles.loading}>
-        <Spin />
+        <Spinner />
       </div>
     );
   }
@@ -226,28 +211,44 @@ const SecuritySettings = () => {
     <div className={styles.container}>
       {/* TOTP 验证器 */}
       <Card
-        title={
-          <span className={styles.cardTitle}>
-            <SafetyOutlined /> 验证器应用 (TOTP)
-          </span>
-        }
-        className={styles.card}
-        extra={
-          totpCredential ? (
-            <Button danger icon={<DeleteOutlined />} onClick={handleDeleteTOTP}>
-              删除
-            </Button>
+        header={{
+          title: (
+            <span className={styles.cardTitle}>
+              <ShieldCheck size={18} aria-hidden="true" /> 验证器应用 (TOTP)
+            </span>
+          ),
+          action: totpCredential ? (
+            <AlertDialog
+              title="确认删除"
+              description="删除 TOTP 后，您将无法使用验证器应用进行二次验证。确定要删除吗？"
+              confirmText="确认删除"
+              confirmVariant="destructive"
+              cancelText="取消"
+              onConfirm={() => void handleDeleteTOTP()}
+              trigger={
+                <Button type="button" variant="destructive" size="sm">
+                  <Trash2 size={14} aria-hidden="true" />
+                  删除
+                </Button>
+              }
+            />
           ) : (
             <Button
-              type="primary"
-              icon={<PlusOutlined />}
+              type="button"
+              size="sm"
               onClick={handleSetupTOTP}
-              loading={totpLoading}
+              disabled={totpLoading}
             >
+              {totpLoading ? (
+                <Spinner size="sm" />
+              ) : (
+                <Plus size={14} aria-hidden="true" />
+              )}
               设置
             </Button>
-          )
-        }
+          ),
+        }}
+        className={styles.card}
       >
         {totpCredential ? (
           <div className={styles.credentialInfo}>
@@ -271,29 +272,40 @@ const SecuritySettings = () => {
 
       {/* WebAuthn / Passkey */}
       <Card
-        title={
-          <span className={styles.cardTitle}>
-            <KeyOutlined /> 安全密钥 / Passkey
-          </span>
-        }
+        header={{
+          title: (
+            <span className={styles.cardTitle}>
+              <KeyRound size={18} aria-hidden="true" /> 安全密钥 / Passkey
+            </span>
+          ),
+          action: (
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSetupWebAuthn}
+              disabled={webauthnLoading}
+            >
+              {webauthnLoading ? (
+                <Spinner size="sm" />
+              ) : (
+                <Plus size={14} aria-hidden="true" />
+              )}
+              添加
+            </Button>
+          ),
+        }}
         className={styles.card}
-        extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleSetupWebAuthn}
-            loading={webauthnLoading}
-          >
-            添加
-          </Button>
-        }
       >
         {webauthnCredentials && webauthnCredentials.length > 0 ? (
           <div className={styles.credentialList}>
             {webauthnCredentials.map((cred: CredentialSummary) => (
               <div key={cred.id} className={styles.credentialItem}>
                 <div className={styles.credentialDetails}>
-                  <KeyOutlined className={styles.credentialIcon} />
+                  <KeyRound
+                    size={18}
+                    className={styles.credentialIcon}
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className={styles.credentialType}>
                       {cred.type === 'passkey' ? 'Passkey' : '安全密钥'}
@@ -308,42 +320,48 @@ const SecuritySettings = () => {
                     )}
                   </div>
                 </div>
-                <Button
-                  danger
-                  size="small"
-                  icon={<DeleteOutlined />}
-                  onClick={() => handleDeleteWebAuthn(cred.credential_id || '')}
-                >
-                  删除
-                </Button>
+                <AlertDialog
+                  title="确认删除"
+                  description="删除此安全密钥后，您将无法使用它进行登录。确定要删除吗？"
+                  confirmText="确认删除"
+                  confirmVariant="destructive"
+                  cancelText="取消"
+                  onConfirm={() =>
+                    void handleDeleteWebAuthn(cred.credential_id || '')
+                  }
+                  trigger={
+                    <Button type="button" variant="destructive" size="sm">
+                      <Trash2 size={14} aria-hidden="true" />
+                      删除
+                    </Button>
+                  }
+                />
               </div>
             ))}
           </div>
         ) : (
-          <Empty
-            description="暂无安全密钥"
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-          />
+          <Empty title="暂无安全密钥" />
         )}
       </Card>
 
       {/* TOTP 设置弹窗 */}
-      <Modal
+      <Dialog
         title="设置验证器应用"
         open={totpModalVisible}
-        onCancel={() => {
-          setTotpModalVisible(false);
-          setTotpSetup(null);
-          setTotpCode('');
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setTotpModalVisible(false);
+            setTotpSetup(null);
+            setTotpCode('');
+          }
         }}
-        footer={null}
-        width={400}
+        styles={{ content: { maxWidth: 400 } }}
       >
         {totpSetup && (
           <div className={styles.totpSetup}>
             <p className={styles.totpStep}>1. 使用验证器应用扫描下方二维码</p>
             <div className={styles.qrcode}>
-              <QRCode value={totpSetup.otpauth_uri} size={200} />
+              <QRCodeSVG value={totpSetup.otpauth_uri} size={200} />
             </div>
 
             <p className={styles.totpStep}>或手动输入密钥:</p>
@@ -363,17 +381,17 @@ const SecuritySettings = () => {
             />
 
             <Button
-              type="primary"
+              type="button"
               block
               onClick={handleConfirmTOTP}
-              loading={totpLoading}
-              disabled={totpCode.length !== 6}
+              disabled={totpCode.length !== 6 || totpLoading}
             >
+              {totpLoading ? <Spinner size="sm" /> : null}
               确认绑定
             </Button>
           </div>
         )}
-      </Modal>
+      </Dialog>
     </div>
   );
 };

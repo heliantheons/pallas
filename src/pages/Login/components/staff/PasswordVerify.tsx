@@ -1,12 +1,6 @@
-import { toast } from '@heliannuuthus/ui/toast';
 import { useState, useCallback, useMemo } from 'react';
-import { Form, Input, Button } from 'antd';
-import {
-  ArrowLeftOutlined,
-  LockOutlined,
-  EyeOutlined,
-  EyeInvisibleOutlined,
-} from '@ant-design/icons';
+import { Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
+import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import type {
   ChallengeResponse,
   LoginResponse,
@@ -43,7 +37,9 @@ const PasswordVerify = ({
   onChallenge,
   onError,
 }: PasswordVerifyProps) => {
-  const [form] = Form.useForm();
+  const form = Form.useForm<{ password: string }>({
+    defaultValues: { password: '' },
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [_captchaVerified, setCaptchaVerified] = useState(false);
@@ -168,11 +164,12 @@ const PasswordVerify = ({
   return (
     <div>
       <Button
-        type="link"
+        type="button"
+        variant="link"
         style={backButtonStyle}
-        icon={<ArrowLeftOutlined style={{ fontSize: 12 }} />}
         onClick={onBack}
       >
+        <ArrowLeft size={14} aria-hidden="true" />
         其他方式
       </Button>
 
@@ -180,44 +177,49 @@ const PasswordVerify = ({
         <span className={styles.email}>{email}</span>
       </div>
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleSubmit}
-        className={styles.form}
-      >
-        <Form.Item
-          name="password"
-          rules={[{ required: true, message: '请输入密码' }]}
-        >
-          <Input.Password
-            size="large"
-            prefix={<LockOutlined />}
+      <Form form={form} onSubmit={handleSubmit} className={styles.form}>
+        <Form.Field name="password" rules={{ required: '请输入密码' }}>
+          <Input
+            type={showPassword ? 'text' : 'password'}
+            prefix={<Lock size={16} aria-hidden="true" />}
+            suffix={
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  padding: 0,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                }}
+              >
+                {showPassword ? (
+                  <EyeOff size={16} aria-hidden="true" />
+                ) : (
+                  <Eye size={16} aria-hidden="true" />
+                )}
+              </button>
+            }
             placeholder="输入密码"
             disabled={isLoading}
-            iconRender={(visible) =>
-              visible ? <EyeOutlined /> : <EyeInvisibleOutlined />
-            }
-            visibilityToggle={{
-              visible: showPassword,
-              onVisibleChange: setShowPassword,
-            }}
+            autoComplete="current-password"
           />
-        </Form.Item>
+        </Form.Field>
 
-        <Form.Item style={{ marginBottom: 0 }}>
-          <Button
-            type="primary"
-            htmlType="submit"
-            size="large"
-            block
-            loading={isLoading}
-            disabled={isLoading}
-            style={{ marginTop: 8 }}
-          >
-            登录
-          </Button>
-        </Form.Item>
+        <Button
+          type="submit"
+          size="lg"
+          block
+          disabled={isLoading}
+          style={{ marginTop: 8 }}
+        >
+          {isLoading ? <Spinner size="sm" /> : null}
+          登录
+        </Button>
       </Form>
     </div>
   );

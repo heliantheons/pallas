@@ -1,16 +1,5 @@
 .captchaModal {
-  :global(.ant-modal-content) {
-    padding: 24px;
-  }
-
-  :global(.ant-modal-header) {
-    margin-bottom: 16px;
-  }
-
-  :global(.ant-modal-title) {
-    font-size: 18px;
-    font-weight: 600;
-  }
+  padding: 24px;
 }
 
 .content {

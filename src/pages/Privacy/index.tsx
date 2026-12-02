@@ -1,4 +1,4 @@
-import { Button } from '@heliannuuthus/ui/button';
+import { Button } from '@heliannuuthus/ui';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import styles from './index.module.scss';

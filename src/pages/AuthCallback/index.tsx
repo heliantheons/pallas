@@ -10,7 +10,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Spin, Result } from 'antd';
+import { Card, Empty, Spinner } from '@heliannuuthus/ui';
+import { AlertCircle } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
 
@@ -51,12 +52,12 @@ const AuthCallbackPage = () => {
           minHeight: '100vh',
         }}
       >
-        <Card style={{ maxWidth: 480 }}>
-          <Result
-            status="error"
+        <Card style={{ maxWidth: 480, width: '100%' }}>
+          <Empty
+            icon={<AlertCircle size={32} color="#ef4444" aria-hidden="true" />}
             title="登录失败"
-            subTitle={error}
-            extra={
+            description={error}
+            actions={
               <a href={IRIS_AUTH_CONFIG.defaultRedirectPath}>返回用户中心</a>
             }
           />
@@ -75,7 +76,7 @@ const AuthCallbackPage = () => {
       }}
     >
       <Card style={{ padding: '48px 32px', textAlign: 'center' }}>
-        <Spin size="large" />
+        <Spinner size="lg" />
         <p style={{ marginTop: 16, color: '#666' }}>正在完成登录...</p>
       </Card>
     </div>

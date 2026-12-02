@@ -93,16 +93,9 @@
 }
 
 .tabs {
-  :global {
-    .ant-tabs-nav {
-      margin-bottom: $spacing-6;
-    }
-
-    .ant-tabs-tab {
-      padding: $spacing-3 $spacing-4;
-      font-size: $text-base;
-    }
-  }
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-6;
 }
 
 // 响应式

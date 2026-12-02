@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
-import { Button, Input } from 'antd';
-import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Input } from '@heliannuuthus/ui';
+import { ArrowLeft, RotateCw } from 'lucide-react';
 import { useCountDown } from 'ahooks';
 import type { ChallengeResponse } from '@/types';
 import styles from './index.module.scss';
@@ -92,28 +92,17 @@ const ChallengeVerify = ({
     []
   );
 
-  const otpInputStyle = useMemo<React.CSSProperties>(
-    () => ({
-      width: 42,
-      height: 48,
-      fontSize: 20,
-      fontWeight: 600,
-      textAlign: 'center',
-      borderRadius: 8,
-    }),
-    []
-  );
-
   if (isExpired) {
     return (
       <div className={styles.container}>
         <div className={styles.header}>
           <Button
-            type="link"
+            type="button"
+            variant="link"
             style={backButtonStyle}
-            icon={<ArrowLeftOutlined style={{ fontSize: 12 }} />}
             onClick={onCancel}
           >
+            <ArrowLeft size={14} aria-hidden="true" />
             返回
           </Button>
         </div>
@@ -135,11 +124,11 @@ const ChallengeVerify = ({
           <p className={styles.expiredText}>验证码已过期</p>
           {onResend && (
             <Button
-              type="primary"
-              icon={<ReloadOutlined />}
+              type="button"
               onClick={onResend}
               style={{ borderRadius: 8 }}
             >
+              <RotateCw size={14} aria-hidden="true" />
               重新发送
             </Button>
           )}
@@ -152,11 +141,12 @@ const ChallengeVerify = ({
     <div className={styles.container}>
       <div className={styles.header}>
         <Button
-          type="link"
+          type="button"
+          variant="link"
           style={backButtonStyle}
-          icon={<ArrowLeftOutlined style={{ fontSize: 12 }} />}
           onClick={onCancel}
         >
+          <ArrowLeft size={14} aria-hidden="true" />
           返回
         </Button>
       </div>
@@ -174,8 +164,9 @@ const ChallengeVerify = ({
             <span className={styles.sendingHint}>发送中...</span>
           ) : onResend ? (
             <Button
-              type="link"
-              size="small"
+              type="button"
+              variant="link"
+              size="sm"
               onClick={handleResend}
               disabled={!canResend || loading}
               className={styles.resendBtn}
@@ -187,13 +178,12 @@ const ChallengeVerify = ({
 
         <div className={styles.otpSection}>
           <Input.OTP
-            length={CODE_LENGTH}
+            maxLength={CODE_LENGTH}
+            variant="separated"
             value={code}
             onChange={handleOTPChange}
             disabled={loading || sending}
             autoFocus
-            size="large"
-            styles={{ input: otpInputStyle }}
           />
         </div>
       </div>

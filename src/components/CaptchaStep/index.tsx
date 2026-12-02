@@ -1,6 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import { Button } from '@heliannuuthus/ui/button';
-import { Spinner } from '@heliannuuthus/ui/spinner';
+import { Button, Spinner } from '@heliannuuthus/ui';
 import { ArrowLeft } from 'lucide-react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import styles from './index.module.scss';

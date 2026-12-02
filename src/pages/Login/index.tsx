@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Spinner } from '@heliannuuthus/ui/spinner';
-import { toast } from '@heliannuuthus/ui/toast';
+import { Spinner, toast } from '@heliannuuthus/ui';
 import { useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {

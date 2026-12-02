@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { toast } from '@heliannuuthus/ui/toast';
+import { toast } from '@heliannuuthus/ui';
 import type {
   Connection,
   ChallengeResponse,

@@ -1,32 +1,24 @@
-import { toast } from '@heliannuuthus/ui/toast';
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Button, Modal, Empty, Spin } from 'antd';
 import {
-  GithubOutlined,
-  GoogleOutlined,
-  WechatOutlined,
-  AlipayCircleOutlined,
-  DeleteOutlined,
-  LinkOutlined,
-} from '@ant-design/icons';
+  AlertDialog,
+  Button,
+  Card,
+  Empty,
+  Spinner,
+  toast,
+} from '@heliannuuthus/ui';
+import { Link2, Trash2 } from 'lucide-react';
 import { getIdentities, unbindIdentity } from '@/services/api';
 import { showError } from '@/utils/error';
 import type { Identity } from '@/types';
 import styles from './LinkedAccounts.module.scss';
 
 // IDP 图标和名称映射
-const idpConfig: Record<
-  string,
-  { icon: React.ReactNode; name: string; color: string }
-> = {
-  github: { icon: <GithubOutlined />, name: 'GitHub', color: '#24292e' },
-  google: { icon: <GoogleOutlined />, name: 'Google', color: '#4285f4' },
-  'wechat-mp': { icon: <WechatOutlined />, name: '微信', color: '#07c160' },
-  'alipay-mp': {
-    icon: <AlipayCircleOutlined />,
-    name: '支付宝',
-    color: '#1677ff',
-  },
+const idpConfig: Record<string, { name: string; color: string }> = {
+  github: { name: 'GitHub', color: '#24292e' },
+  google: { name: 'Google', color: '#4285f4' },
+  'wechat-mp': { name: '微信', color: '#07c160' },
+  'alipay-mp': { name: '支付宝', color: '#1677ff' },
 };
 
 const LinkedAccounts = () => {
@@ -65,23 +57,13 @@ const LinkedAccounts = () => {
 
   const handleUnbind = async (idp: string) => {
     const config = idpConfig[idp] || { name: idp };
-
-    Modal.confirm({
-      title: '确认解绑',
-      content: `解绑 ${config.name} 后，您将无法使用该账号登录。确定要解绑吗？`,
-      okText: '确认解绑',
-      okType: 'danger',
-      cancelText: '取消',
-      onOk: async () => {
-        try {
-          await unbindIdentity(idp);
-          toast.success(`${config.name} 已解绑`);
-          loadIdentities();
-        } catch (error: unknown) {
-          showError(error);
-        }
-      },
-    });
+    try {
+      await unbindIdentity(idp);
+      toast.success(`${config.name} 已解绑`);
+      loadIdentities();
+    } catch (error: unknown) {
+      showError(error);
+    }
   };
 
   const handleBind = (idp: string) => {
@@ -92,7 +74,7 @@ const LinkedAccounts = () => {
   if (loading) {
     return (
       <div className={styles.loading}>
-        <Spin />
+        <Spinner />
       </div>
     );
   }
@@ -108,12 +90,11 @@ const LinkedAccounts = () => {
   return (
     <div className={styles.container}>
       {/* 已绑定的账号 */}
-      <Card title="已关联账号" className={styles.card}>
+      <Card header={{ title: '已关联账号' }} className={styles.card}>
         {identities.length > 0 ? (
           <div className={styles.identityList}>
             {identities.map((identity) => {
               const config = idpConfig[identity.idp] || {
-                icon: <LinkOutlined />,
                 name: identity.idp,
                 color: '#666',
               };
@@ -125,7 +106,7 @@ const LinkedAccounts = () => {
                       className={styles.identityIcon}
                       style={{ color: config.color }}
                     >
-                      {config.icon}
+                      <Link2 size={20} aria-hidden="true" />
                     </span>
                     <div>
                       <p className={styles.identityName}>{config.name}</p>
@@ -135,29 +116,32 @@ const LinkedAccounts = () => {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    danger
-                    size="small"
-                    icon={<DeleteOutlined />}
-                    onClick={() => handleUnbind(identity.idp)}
-                  >
-                    解绑
-                  </Button>
+                  <AlertDialog
+                    title="确认解绑"
+                    description={`解绑 ${config.name} 后，您将无法使用该账号登录。确定要解绑吗？`}
+                    confirmText="确认解绑"
+                    confirmVariant="destructive"
+                    cancelText="取消"
+                    onConfirm={() => void handleUnbind(identity.idp)}
+                    trigger={
+                      <Button type="button" variant="destructive" size="sm">
+                        <Trash2 size={14} aria-hidden="true" />
+                        解绑
+                      </Button>
+                    }
+                  />
                 </div>
               );
             })}
           </div>
         ) : (
-          <Empty
-            description="暂无关联账号"
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-          />
+          <Empty title="暂无关联账号" />
         )}
       </Card>
 
       {/* 可绑定的账号 */}
       {availableIdps.length > 0 && (
-        <Card title="可关联账号" className={styles.card}>
+        <Card header={{ title: '可关联账号' }} className={styles.card}>
           <div className={styles.availableList}>
             {availableIdps.map((idp) => {
               const config = idpConfig[idp];
@@ -165,10 +149,12 @@ const LinkedAccounts = () => {
               return (
                 <Button
                   key={idp}
+                  type="button"
+                  variant="outline"
                   className={styles.bindButton}
-                  icon={config.icon}
                   onClick={() => handleBind(idp)}
                 >
+                  <Link2 size={15} aria-hidden="true" />
                   绑定 {config.name}
                 </Button>
               );
