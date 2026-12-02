@@ -50,11 +50,15 @@ $danger-soft: #fef2f2;
   width: 100%;
 }
 
+.inputField {
+  height: 44px;
+}
+
 .submitButton {
   width: 100%;
   height: 44px;
-  margin-top: 8px;
-  border-radius: 10px;
+  margin-top: 14px;
+  border-radius: 9999px;
   border: none;
   background: $accent;
   color: #ffffff;
@@ -146,7 +150,7 @@ $danger-soft: #fef2f2;
 .optionButton {
   width: 100%;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 9999px;
   border: 1px solid $border;
   background: $surface;
   color: $ink;

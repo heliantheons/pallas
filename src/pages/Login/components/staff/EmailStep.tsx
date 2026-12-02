@@ -46,6 +46,7 @@ const EmailStep = ({
             placeholder="邮箱地址"
             disabled={disabled}
             autoComplete="email webauthn"
+            className={styles.inputField}
           />
         </Form.Field>
 
