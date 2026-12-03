@@ -120,10 +120,12 @@ const IrisLinkedAccounts = () => {
                   <AlertDialog
                     title="确认解绑"
                     description={`解绑 ${config.name} 后，您将无法使用该账号登录。确定要解绑吗？`}
-                    confirmText="确认解绑"
-                    confirmVariant="destructive"
-                    cancelText="取消"
-                    onConfirm={() => void handleUnbind(identity.idp)}
+                    confirm={{
+                      label: '确认解绑',
+                      variant: 'destructive',
+                      onClick: () => void handleUnbind(identity.idp),
+                    }}
+                    cancel={{ label: '取消' }}
                     trigger={
                       <Button type="button" variant="destructive" size="sm">
                         <Trash2 size={14} aria-hidden="true" />

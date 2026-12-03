@@ -179,23 +179,21 @@ const IDPButton = ({
   if (browserStrategies.length <= 1) {
     return (
       <Tooltip
-        side="top"
-        sideOffset={6}
+        placement="top"
         content={displayName}
-        classNames={{ content: styles.tooltipContent }}
-        trigger={
-          <Button
-            type="button"
-            variant="ghost"
-            className={styles.iconButton}
-            disabled={disabled || loading}
-            aria-label={`使用 ${displayName} 登录`}
-            onClick={() => onClick(browserStrategies[0])}
-          >
-            {iconContent}
-          </Button>
-        }
-      />
+        classes={{ content: styles.tooltipContent }}
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          className={styles.iconButton}
+          disabled={disabled || loading}
+          aria-label={`使用 ${displayName} 登录`}
+          onClick={() => onClick(browserStrategies[0])}
+        >
+          {iconContent}
+        </Button>
+      </Tooltip>
     );
   }
 

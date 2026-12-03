@@ -55,8 +55,8 @@ const CaptchaModal = ({
       }}
       title="安全验证"
       description="请完成人机验证以继续"
-      showCloseButton={!isSubmitting}
-      classNames={{ content: styles.captchaModal }}
+      closable={!isSubmitting}
+      classes={{ content: styles.captchaModal }}
     >
       <div className={styles.content}>
         <div className={styles.turnstileWrapper}>

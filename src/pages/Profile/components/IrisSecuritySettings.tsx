@@ -216,10 +216,12 @@ const IrisSecuritySettings = () => {
             <AlertDialog
               title="确认删除"
               description="删除 TOTP 后，您将无法使用验证器应用进行二次验证。确定要删除吗？"
-              confirmText="确认删除"
-              confirmVariant="destructive"
-              cancelText="取消"
-              onConfirm={() => void handleDeleteTOTP()}
+              confirm={{
+                label: '确认删除',
+                variant: 'destructive',
+                onClick: () => void handleDeleteTOTP(),
+              }}
+              cancel={{ label: '取消' }}
               trigger={
                 <Button type="button" variant="destructive" size="sm">
                   <Trash2 size={14} aria-hidden="true" />
@@ -317,12 +319,13 @@ const IrisSecuritySettings = () => {
                 <AlertDialog
                   title="确认删除"
                   description="删除此安全密钥后，您将无法使用它进行登录。确定要删除吗？"
-                  confirmText="确认删除"
-                  confirmVariant="destructive"
-                  cancelText="取消"
-                  onConfirm={() =>
-                    void handleDeleteWebAuthn(cred.credential_id || '')
-                  }
+                  confirm={{
+                    label: '确认删除',
+                    variant: 'destructive',
+                    onClick: () =>
+                      void handleDeleteWebAuthn(cred.credential_id || ''),
+                  }}
+                  cancel={{ label: '取消' }}
                   trigger={
                     <Button type="button" variant="destructive" size="sm">
                       <Trash2 size={14} aria-hidden="true" />
