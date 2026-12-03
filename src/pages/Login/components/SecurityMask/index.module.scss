@@ -1,8 +1,8 @@
-$surface-subtle: #f5f4f0;
-$border: #e6e4de;
+$surface-subtle: #f3f4f6;
+$border: #e5e7eb;
 $ink: #18181b;
-$ink-secondary: #5c5b57;
-$ink-muted: #8b8982;
+$ink-secondary: #525866;
+$ink-muted: #868e9c;
 $accent: #364fc7;
 $accent-hover: #2b41a8;
 
@@ -27,30 +27,33 @@ $accent-hover: #2b41a8;
 }
 
 .avatar {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   margin-bottom: 18px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 6px 16px -4px rgba(54, 79, 199, 0.16),
+    0 2px 4px rgba(24, 24, 27, 0.06);
 
   img {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
+    display: block;
     object-fit: cover;
-    border: 2px solid $border;
   }
 }
 
 .avatarFallback {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #4357c9 0%, #2d3f9e 100%);
+  background: #eef2ff;
+  color: $accent;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
-  color: #ffffff;
 }
 
 .title {

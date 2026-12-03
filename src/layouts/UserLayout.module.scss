@@ -1,352 +1,217 @@
-@use '@/styles/variables' as *;
+.page {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
 
-.container {
-  position: relative;
-  min-height: 100vh;
-  overflow: hidden;
-  background: #f3f5fa;
-  color: $text-primary;
+.loading {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--background);
 }
-.ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      circle at 80% -10%,
-      rgba(99, 102, 241, 0.13),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at -5% 85%,
-      rgba(139, 92, 246, 0.08),
-      transparent 30%
-    );
+
+// 顶部紧贴吸附 + 下方圆角，自然收束与主体同宽
+.headerSticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
+
 .topbar {
-  position: relative;
-  z-index: 1;
-  height: 78px;
+  height: 68px;
+  padding: 0 16px 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(24px, 5vw, 72px);
-  border-bottom: 1px solid rgba(31, 41, 55, 0.07);
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18px);
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 calc(var(--radius) * 1.4) calc(var(--radius) * 1.4);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px -22px
+    color-mix(in oklab, var(--foreground) 18%, transparent);
 }
+
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  :global(.anticon) {
-    display: none;
-  }
-  > span {
-    padding-left: 14px;
-    border-left: 1px solid $border-color;
-    color: $text-secondary;
-    font-size: $text-sm;
-    font-weight: $font-medium;
-  }
-}
-.secureLabel {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: $text-muted;
-  font-size: $text-xs;
-  :global(.anticon) {
-    color: $success-color;
-  }
+  gap: 10px;
 }
-.content {
-  position: relative;
-  z-index: 1;
-  width: min(1160px, calc(100% - 48px));
-  min-height: calc(100vh - 126px);
-  display: grid;
-  grid-template-columns: 286px minmax(0, 1fr);
-  margin: 24px auto;
-  overflow: hidden;
-  border: 1px solid rgba(31, 41, 55, 0.07);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 24px 70px rgba(38, 45, 72, 0.09);
-  backdrop-filter: blur(16px);
-}
-.loading {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: $bg-page;
-}
-.sidebar {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 28px 20px 20px;
-  border-right: 1px solid rgba(31, 41, 55, 0.07);
-  background: rgba(248, 249, 252, 0.76);
-}
-.userHeader {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-  padding: 0 8px 26px;
-}
-.avatarSection {
-  position: relative;
+
+.brandLogo {
+  width: 32px;
+  height: 32px;
+  display: block;
+  object-fit: contain;
   flex: none;
 }
-.avatar {
-  border: 4px solid #fff;
-  background: $gradient-primary;
-  box-shadow: 0 10px 24px rgba($primary-color, 0.2);
+
+.brandSep {
+  opacity: 0.45;
+  user-select: none;
 }
-.onlineDot {
-  position: absolute;
-  right: 2px;
-  bottom: 3px;
-  width: 13px;
-  height: 13px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: $success-color;
+
+// 右上角统一用户下拉触发器（基于 @heliannuuthus/ui Button）
+.userTrigger {
+  height: 40px;
+  max-width: 236px;
+  padding: 0 12px 0 6px;
+  gap: 8px;
 }
-.userInfo {
-  min-width: 0;
-  span {
-    color: $text-muted;
-    font-size: 10px;
-    font-weight: $font-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-}
-.nickname {
-  margin: 3px 0 4px;
+
+.userName {
   overflow: hidden;
-  color: $text-primary;
-  font-size: $text-lg;
-  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.userId {
-  margin: 0;
-  overflow: hidden;
-  color: $text-muted;
-  font-family: $font-mono;
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+.userChevron {
+  flex: none;
+  color: var(--muted-foreground);
 }
-.navigation {
-  display: grid;
-  gap: 6px;
+
+.userMenuContent {
+  min-width: 224px;
 }
-.navItem,
-.activeNavItem {
-  width: 100%;
-  min-width: 0;
-  min-height: 64px;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 12px;
-  align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: transparent;
-  color: $text-secondary;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color $duration-fast $ease-out,
-    background-color $duration-fast $ease-out,
-    border-color $duration-fast $ease-out,
-    transform $duration-fast $ease-out;
-  &:hover {
-    border-color: rgba($primary-color, 0.12);
-    background: rgba(255, 255, 255, 0.8);
-    color: $text-primary;
-  }
-  &:active {
-    transform: scale(0.985);
-  }
-  &:focus-visible {
-    outline: 3px solid rgba($primary-color, 0.18);
-    outline-offset: 2px;
-  }
-}
-.activeNavItem {
-  border-color: rgba($primary-color, 0.13);
-  background: #fff;
-  color: $primary-600;
-  box-shadow: 0 8px 20px rgba(37, 45, 75, 0.06);
-  .navIcon {
-    background: $gradient-primary;
-    color: #fff;
-  }
-  .navArrow {
-    opacity: 1;
-  }
-}
-.navIcon {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: $gray-100;
-  color: $gray-500;
-}
-.navCopy {
-  min-width: 0;
+
+.menuUserHeader {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  strong {
-    font-size: $text-sm;
-    font-weight: $font-semibold;
-  }
-  small {
-    overflow: hidden;
-    color: $text-muted;
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-.navArrow {
-  justify-self: end;
-  font-size: 9px;
-  opacity: 0.35;
-}
-.logoutBtn {
-  width: 100%;
-  height: 42px;
-  margin-top: auto;
-  justify-content: flex-start;
-  border-radius: 12px;
-}
-.workspace {
-  min-width: 0;
-  padding: clamp(28px, 4vw, 52px);
-  background: rgba(255, 255, 255, 0.56);
-}
-.pageHeading {
-  margin-bottom: 30px;
-  span {
-    color: $primary-500;
-    font-family: $font-mono;
-    font-size: 9px;
-    font-weight: $font-bold;
-    letter-spacing: 0.15em;
-  }
-  h2 {
-    margin: 7px 0 5px;
-    color: $gray-900;
-    font-size: $text-3xl;
-    letter-spacing: -0.035em;
-  }
-  p {
-    margin: 0;
-    color: $text-muted;
-    font-size: $text-sm;
-  }
+  padding: 2px 0;
 }
 
-@media (max-width: $breakpoint-md) {
-  .content {
-    grid-template-columns: 1fr;
-  }
-  .sidebar {
-    border-right: 0;
-    border-bottom: 1px solid rgba(31, 41, 55, 0.07);
-  }
-  .userHeader {
-    padding-bottom: 18px;
-  }
-  .navigation {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .navItem,
-  .activeNavItem {
-    grid-template-columns: 32px minmax(0, 1fr);
-    min-height: 56px;
-    padding: 8px;
-  }
-  .navIcon {
-    width: 32px;
-    height: 32px;
-  }
-  .navCopy small,
-  .navArrow {
-    display: none;
-  }
-  .logoutBtn {
-    width: auto;
-    position: absolute;
-    top: 40px;
-    right: 24px;
-  }
+.menuUserSub {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-@media (max-width: $breakpoint-sm) {
+
+// 主体双栏（Layout 内部自动 flex-row）
+.body {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 24px calc(72px + env(safe-area-inset-bottom, 0px));
+  gap: 48px;
+  align-items: flex-start;
+}
+
+// 左侧纯文字菜单（加高侧栏高度与菜单项高度）
+.sidebar {
+  position: sticky;
+  top: 104px;
+  min-height: 440px;
+  padding-right: 20px;
+  border-right: 1px solid var(--border);
+}
+
+.sidebarHeading {
+  display: block;
+  padding: 0 14px 12px;
+  font-size: 12px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.navItem {
+  height: 44px;
+  justify-content: flex-start;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.navItemActive {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.main {
+  min-width: 0;
+  flex: 1;
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.titleSeparator {
+  margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+  .headerSticky {
+    padding: 0 12px;
+  }
+
   .topbar {
-    height: 68px;
-    padding: 0 18px;
+    height: 52px;
+    padding: 0 8px 0 14px;
+    border-radius: 0 0 var(--radius) var(--radius);
   }
-  .secureLabel {
-    display: none;
+
+  .userName {
+    max-width: 96px;
   }
-  .content {
-    width: calc(100% - 24px);
-    min-height: calc(100vh - 92px);
-    margin: 12px auto;
-    border-radius: 20px;
+
+  .body {
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 16px calc(48px + env(safe-area-inset-bottom, 0px));
   }
+
   .sidebar {
-    padding: 20px 14px 14px;
+    position: static;
+    width: 100% !important;
+    flex-basis: auto !important;
+    min-height: 0;
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
   }
-  .userHeader {
-    padding-right: 96px;
-  }
-  .logoutBtn {
-    top: 28px;
-    right: 14px;
-  }
-  .navigation {
-    gap: 4px;
-  }
-  .navItem,
-  .activeNavItem {
-    display: flex;
-    justify-content: center;
-    min-height: 46px;
-  }
-  .navIcon {
+
+  .sidebarHeading {
     display: none;
   }
-  .navCopy strong {
-    font-size: $text-xs;
+
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
-  .workspace {
-    padding: 28px 18px 36px;
+
+  .navItem {
+    height: 38px;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 13.5px;
   }
-  .pageHeading {
-    margin-bottom: 24px;
-    h2 {
-      font-size: $text-2xl;
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .navItem,
-  .activeNavItem {
-    transition: none;
+
+  .main {
+    width: 100%;
   }
 }

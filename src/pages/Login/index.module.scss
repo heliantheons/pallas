@@ -1,15 +1,15 @@
 // ========================================
-// 登录页面样式 · Warm Stone + Cobalt
+// 登录页面样式 · Cool Neutral + Cobalt
 // ========================================
 
-$canvas-bg: #f6f5f1;
+$canvas-bg: #f6f7f9;
 $surface: #ffffff;
-$surface-subtle: #f5f4f0;
-$border: #e6e4de;
-$border-strong: #d5d2c9;
+$surface-subtle: #f3f4f6;
+$border: #e5e7eb;
+$border-strong: #d1d5db;
 $ink: #18181b;
-$ink-secondary: #5c5b57;
-$ink-muted: #8b8982;
+$ink-secondary: #525866;
+$ink-muted: #868e9c;
 $accent: #364fc7;
 $accent-hover: #2b41a8;
 
@@ -41,10 +41,9 @@ $accent-hover: #2b41a8;
 .card {
   width: 100%;
   background: $surface;
-  border: 1px solid $border;
   border-radius: 22px;
   box-shadow:
-    0 1px 2px rgba(24, 24, 27, 0.03),
+    0 1px 3px rgba(24, 24, 27, 0.04),
     0 20px 48px -24px rgba(24, 24, 27, 0.14);
   padding: 48px 32px 42px;
   display: flex;
@@ -80,29 +79,27 @@ $accent-hover: #2b41a8;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 4px;
   margin-bottom: 24px;
 }
 
 .appTile {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: $surface;
-  border: 1px solid $border;
+  width: 48px;
+  height: 48px;
+  background: transparent;
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.04);
-  overflow: hidden;
 }
 
 .appLogo {
-  width: 24px;
-  height: 24px;
+  width: 48px;
+  height: 48px;
   display: block;
   object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(24, 24, 27, 0.14));
 }
 
 .authArrow {
@@ -120,7 +117,8 @@ $accent-hover: #2b41a8;
 .audienceItem {
   position: relative;
   display: inline-flex;
-  margin-left: -10px;
+  align-items: center;
+  margin-left: -24px;
   transition:
     margin-left 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -137,19 +135,17 @@ $accent-hover: #2b41a8;
 
   &:hover + .audienceItem,
   &:focus-within + .audienceItem {
-    margin-left: 5px;
+    margin-left: -10px;
   }
 }
 
 .audienceTile {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: $surface;
-  border: 1px solid $border;
-  box-shadow:
-    0 0 0 2.5px $surface,
-    0 2px 6px rgba(24, 24, 27, 0.06);
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -160,41 +156,62 @@ $accent-hover: #2b41a8;
   cursor: pointer;
   transition:
     transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    filter 0.18s ease;
+
+  &:focus-visible {
+    outline: 2px solid rgba(54, 79, 199, 0.35);
+    outline-offset: 2px;
+  }
 
   .audienceItem:hover &,
   .audienceItem:focus-within & {
-    transform: translateY(-2px) scale(1.06);
-    border-color: $border-strong;
-    box-shadow:
-      0 0 0 2.5px $surface,
-      0 8px 18px -6px rgba(24, 24, 27, 0.18);
+    transform: translateY(-3px) scale(1.08);
   }
 }
 
 .audienceMore {
+  width: 32px;
+  height: 32px;
+  margin-left: 12px;
+  border-radius: 10px;
   background: $surface-subtle;
   color: #3f3f46;
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  box-shadow:
+    0 0 0 2px $surface,
+    0 3px 8px -2px rgba(24, 24, 27, 0.12);
 
   &:hover {
-    background: #eceae3;
+    background: #e5e7eb;
     color: $ink;
   }
 }
 
 .serviceLogo {
-  width: 22px;
-  height: 22px;
+  width: 46px;
+  height: 46px;
   display: block;
   object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(24, 24, 27, 0.16));
+  transition: filter 0.18s ease;
+
+  .audienceItem:hover &,
+  .audienceItem:focus-within & {
+    filter: drop-shadow(0 8px 14px rgba(24, 24, 27, 0.24));
+  }
 }
 
 .serviceFallback {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: $surface-subtle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 13px;
   font-weight: 650;
   color: #3f3f46;
@@ -247,20 +264,19 @@ $accent-hover: #2b41a8;
 }
 
 .servicePopoverIcon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: $surface;
-  border: 1px solid $border;
+  width: 36px;
+  height: 36px;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 
   img {
-    width: 20px;
-    height: 20px;
+    width: 36px;
+    height: 36px;
     object-fit: contain;
+    filter: drop-shadow(0 3px 6px rgba(24, 24, 27, 0.12));
     display: block;
   }
 }

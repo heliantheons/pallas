@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Spinner } from '@heliannuuthus/ui';
+import { AlertCircle } from 'lucide-react';
 import api, { isRedirectAction } from '@/services/api';
 import { getErrorMessage } from '@/utils/error';
 import { smartNavigate } from '@/utils/navigation';
@@ -56,12 +57,12 @@ const AuthorizePage = () => {
   if (loading) {
     return (
       <div className={styles.container}>
-        <div className={styles.card}>
-          <div className={styles.loading}>
-            <Spinner />
-            <p>正在处理授权请求...</p>
+        <section className={styles.card}>
+          <div className={styles.stateBody}>
+            <Spinner className={styles.loadingSpinner} />
+            <p className={styles.loadingText}>正在处理授权请求...</p>
           </div>
-        </div>
+        </section>
       </div>
     );
   }
@@ -69,34 +70,22 @@ const AuthorizePage = () => {
   if (error) {
     return (
       <div className={styles.container}>
-        <div className={styles.card}>
-          <div className={styles.error}>
-            <div className={styles.errorIcon}>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="15" y1="9" x2="9" y2="15" />
-                <line x1="9" y1="9" x2="15" y2="15" />
-              </svg>
+        <section className={styles.card}>
+          <div className={styles.stateBody}>
+            <div className={styles.errorBadge} aria-hidden="true">
+              <AlertCircle size={24} />
             </div>
-            <h2 className={styles.errorTitle}>授权失败</h2>
+            <h1 className={styles.errorTitle}>授权失败</h1>
             <p className={styles.errorMessage}>{error}</p>
             <Button
-              className={styles.errorAction}
+              className={styles.primaryAction}
               type="button"
               onClick={handleGoBack}
             >
               返回上一页
             </Button>
           </div>
-        </div>
+        </section>
       </div>
     );
   }

@@ -1,23 +1,13 @@
 import { useState, useEffect } from 'react';
-import {
-  Avatar,
-  Button,
-  Card,
-  Spinner,
-  Stack,
-  Typography,
-} from '@heliannuuthus/ui';
-import { User } from 'lucide-react';
+import { Avatar, Button, Spinner } from '@heliannuuthus/ui';
 import { useNavigate } from 'react-router-dom';
-
 import { getIdentifyContext, confirmIdentify } from '@/services/api';
+import { getAvatarInitial } from '@/constants/logos';
 import { showError, isFlowExpiredError, showFlowExpired } from '@/utils/error';
 import { smartNavigate } from '@/utils/navigation';
 import type { AuthError, IdentifyResponse } from '@/types';
+import styles from './index.module.scss';
 
-const { Title, Text } = Typography;
-
-/** IDP 显示名称 */
 const idpNames: Record<string, string> = {
   github: 'GitHub',
   google: 'Google',
@@ -33,15 +23,6 @@ const idpNames: Record<string, string> = {
   staff: '平台账号',
 };
 
-/**
- * 账户关联确认页面
- *
- * 当用户通过第三方 IDP 登录时，如果系统检测到已有账户
- * （Platform 域通过邮箱匹配，Consumer 域通过手机号匹配），
- * 通过 actions=identify 重定向到此页面，提示用户是否将 IDP 身份关联到已有账户。
- *
- * 路由: /binding
- */
 function BindingPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -65,16 +46,14 @@ function BindingPage() {
         setLoading(false);
       }
     };
-    fetchContext();
+    void fetchContext();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** 确认关联 */
   const handleConfirm = async () => {
     setSubmitting(true);
     try {
       const response = await confirmIdentify({ confirm: true });
-      // 关联成功后跳转：内部路径用 SPA 路由，外部路径用整页跳转
       smartNavigate(response.location, navigate);
     } catch (error: unknown) {
       const err = error as AuthError;
@@ -88,12 +67,10 @@ function BindingPage() {
     }
   };
 
-  /** 取消关联 */
   const handleCancel = async () => {
     setSubmitting(true);
     try {
       const response = await confirmIdentify({ confirm: false });
-      // 取消关联后跳转：内部路径用 SPA 路由，外部路径用整页跳转
       smartNavigate(response.location, navigate);
     } catch (error: unknown) {
       const err = error as AuthError;
@@ -109,9 +86,14 @@ function BindingPage() {
 
   if (loading) {
     return (
-      <Stack justify="center" align="center" style={{ minHeight: '100vh' }}>
-        <Spinner size="lg" />
-      </Stack>
+      <div className={styles.container}>
+        <section className={styles.card}>
+          <div className={styles.loadingState}>
+            <Spinner className={styles.loadingSpinner} />
+            <p className={styles.loadingText}>正在获取关联信息...</p>
+          </div>
+        </section>
+      </div>
     );
   }
 
@@ -125,33 +107,33 @@ function BindingPage() {
   const displayName = user?.nickname || '未知用户';
 
   return (
-    <Stack
-      justify="center"
-      align="center"
-      style={{ minHeight: '100vh', padding: 24, background: '#f5f7fb' }}
-    >
-      <Card style={{ width: 380 }}>
-        <Stack orientation="vertical" align="center" gap={16}>
+    <div className={styles.container}>
+      <section className={styles.card}>
+        <div className={styles.body}>
           <Avatar
+            shape="square"
             alt={displayName}
             src={user?.picture}
-            fallback={<User size={28} aria-hidden="true" />}
-            style={{ width: 64, height: 64 }}
+            fallback={{
+              children: getAvatarInitial(displayName),
+              className: styles.avatarFallback,
+            }}
+            className={styles.avatar}
           />
-          <Title level={5} style={{ margin: 0 }}>
-            {displayName}
-          </Title>
-          <Text tone="muted" style={{ textAlign: 'center' }}>
-            您的 {connectionName} 账户与该已有账户匹配，确认关联后可使用{' '}
-            {connectionName} 直接登录。
-          </Text>
-          <Stack orientation="vertical" gap={8} block style={{ marginTop: 8 }}>
+          <h1 className={styles.title}>{displayName}</h1>
+          <p className={styles.description}>
+            您的 {connectionName} 账号与当前已有账户匹配，确认关联后即可直接使用{' '}
+            {connectionName} 登录。
+          </p>
+
+          <div className={styles.actions}>
             <Button
               type="button"
               size="lg"
               block
-              onClick={handleConfirm}
+              onClick={() => void handleConfirm()}
               disabled={submitting}
+              className={styles.primaryButton}
             >
               {submitting ? <Spinner size="sm" /> : null}
               确认关联
@@ -161,15 +143,16 @@ function BindingPage() {
               variant="ghost"
               size="lg"
               block
-              onClick={handleCancel}
+              onClick={() => void handleCancel()}
               disabled={submitting}
+              className={styles.secondaryButton}
             >
               取消
             </Button>
-          </Stack>
-        </Stack>
-      </Card>
-    </Stack>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
 

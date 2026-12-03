@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Spinner, toast } from '@heliannuuthus/ui';
 import { Fingerprint } from 'lucide-react';
+import { getAvatarInitial } from '@/constants/logos';
 import type { PasskeyUserHint } from '@/utils/passkeyCache';
 import styles from './index.module.scss';
 
@@ -48,7 +49,7 @@ const SecurityMask = ({ userHint, onLogin, onSwitch }: SecurityMaskProps) => {
           <img src={userHint.picture} alt={userHint.nickname} />
         ) : (
           <div className={styles.avatarFallback}>
-            {userHint.nickname.charAt(0).toUpperCase()}
+            {getAvatarInitial(userHint.nickname)}
           </div>
         )}
       </div>

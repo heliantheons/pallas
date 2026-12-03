@@ -1,19 +1,10 @@
-/**
- * OAuth 回调页面（Iris 用户中心）
- * 路由: /auth/callback
- *
- * 处理 aegis-ts 的 OAuth2 PKCE 回调：
- * 1. 从 URL 获取 code + state
- * 2. 调用 webAuth.handleRedirectCallback() 完成 token 交换
- * 3. 成功后跳转到目标页面
- */
-
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Empty, Spinner } from '@heliannuuthus/ui';
+import { Button, Spinner } from '@heliannuuthus/ui';
 import { AlertCircle } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
+import styles from './index.module.scss';
 
 const AuthCallbackPage = () => {
   const { auth } = useAuth();
@@ -38,47 +29,41 @@ const AuthCallbackPage = () => {
       navigate(redirectTo, { replace: true });
     };
 
-    handleCallback();
+    void handleCallback();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (error) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-        }}
-      >
-        <Card style={{ maxWidth: 480, width: '100%' }}>
-          <Empty
-            icon={<AlertCircle size={32} color="#ef4444" aria-hidden="true" />}
-            title="登录失败"
-            description={error}
-            actions={
-              <a href={IRIS_AUTH_CONFIG.defaultRedirectPath}>返回用户中心</a>
-            }
-          />
-        </Card>
+      <div className={styles.container}>
+        <section className={styles.card}>
+          <div className={styles.stateBody}>
+            <div className={styles.errorBadge} aria-hidden="true">
+              <AlertCircle size={24} />
+            </div>
+            <h1 className={styles.errorTitle}>登录失败</h1>
+            <p className={styles.errorMessage}>{error}</p>
+            <Button
+              type="button"
+              className={styles.primaryAction}
+              onClick={() => navigate(IRIS_AUTH_CONFIG.defaultRedirectPath)}
+            >
+              返回账户中心
+            </Button>
+          </div>
+        </section>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-      }}
-    >
-      <Card style={{ padding: '48px 32px', textAlign: 'center' }}>
-        <Spinner size="lg" />
-        <p style={{ marginTop: 16, color: '#666' }}>正在完成登录...</p>
-      </Card>
+    <div className={styles.container}>
+      <section className={styles.card}>
+        <div className={styles.stateBody}>
+          <Spinner className={styles.loadingSpinner} />
+          <p className={styles.loadingText}>正在完成登录...</p>
+        </div>
+      </section>
     </div>
   );
 };

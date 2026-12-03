@@ -1,0 +1,88 @@
+$canvas-bg: #f6f7f9;
+$surface: #ffffff;
+
+.container {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+  background:
+    radial-gradient(
+      960px 440px at 50% -10%,
+      rgba(54, 79, 199, 0.05),
+      transparent 72%
+    ),
+    $canvas-bg;
+}
+
+.card {
+  width: 100%;
+  max-width: 416px;
+  background: $surface;
+  border-radius: 22px;
+  box-shadow:
+    0 1px 3px rgba(24, 24, 27, 0.04),
+    0 20px 48px -24px rgba(24, 24, 27, 0.14);
+  padding: 32px 32px 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: cardEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.brandLogo {
+  width: 34px;
+  height: 34px;
+  display: block;
+  object-fit: contain;
+}
+
+.body {
+  width: 100%;
+}
+
+.centerState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 0;
+  text-align: center;
+}
+
+@media (max-width: 519px) {
+  .container {
+    padding: 0;
+    background: $surface;
+  }
+
+  .card {
+    max-width: none;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 28px 24px max(24px, env(safe-area-inset-bottom));
+    animation: none;
+  }
+}

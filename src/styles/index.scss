@@ -20,23 +20,23 @@
 
   body {
     margin: 0;
-    background: #f5f7fb;
+    background: #f6f7f9;
     min-height: 100vh;
-    color: #1a1a1a;
+    color: #18181b;
     line-height: 1.5;
   }
 
   a {
-    color: #635bff;
+    color: #364fc7;
     text-decoration: none;
 
     &:hover {
-      color: #5046e5;
+      color: #2b41a8;
     }
   }
 
   ::selection {
-    background: rgba(99, 91, 255, 0.15);
-    color: #1a1a1a;
+    background: rgba(54, 79, 199, 0.14);
+    color: #18181b;
   }
 }

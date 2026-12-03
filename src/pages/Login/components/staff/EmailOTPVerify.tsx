@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { toast } from '@heliannuuthus/ui';
+import { Spinner, toast } from '@heliannuuthus/ui';
 import type {
   ChallengeResponse,
   LoginResponse,
@@ -22,6 +22,7 @@ import {
 import { CHALLENGE_AUDIENCE } from '@/config/env';
 import CaptchaStep from '@/components/CaptchaStep';
 import ChallengeVerify from '../ChallengeVerify';
+import styles from './index.module.scss';
 
 interface EmailOTPVerifyProps {
   email: string;
@@ -338,7 +339,12 @@ const EmailOTPVerify = ({
   );
 
   if (viewState === 'init') {
-    return null;
+    return (
+      <div className={styles.centerContent}>
+        <Spinner className={styles.initSpinner} />
+        <p className={styles.webauthnHint}>正在发送验证码...</p>
+      </div>
+    );
   }
 
   if (viewState === 'captcha' && captchaConfig) {
