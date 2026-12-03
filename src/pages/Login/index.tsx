@@ -159,8 +159,8 @@ const AudienceBridge = ({
                       content={popoverList}
                       side="bottom"
                       align="center"
-                      sideOffset={10}
-                      classNames={{ content: styles.popoverContent }}
+                      offset={{ side: 10 }}
+                      classes={{ content: styles.popoverContent }}
                       trigger={
                         <button
                           type="button"
@@ -183,21 +183,19 @@ const AudienceBridge = ({
               return (
                 <div key={service.service_id} className={styles.audienceItem}>
                   <Tooltip
-                    side="top"
-                    sideOffset={8}
+                    placement="top"
                     content={tooltipContent}
-                    classNames={{ content: styles.tooltipContent }}
-                    trigger={
-                      <button
-                        type="button"
-                        className={styles.audienceTile}
-                        aria-label={service.name}
-                        onClick={() => setPopoverOpen((open) => !open)}
-                      >
-                        <ServiceTileIcon service={service} />
-                      </button>
-                    }
-                  />
+                    classes={{ content: styles.tooltipContent }}
+                  >
+                    <button
+                      type="button"
+                      className={styles.audienceTile}
+                      aria-label={service.name}
+                      onClick={() => setPopoverOpen((open) => !open)}
+                    >
+                      <ServiceTileIcon service={service} />
+                    </button>
+                  </Tooltip>
                 </div>
               );
             })}
@@ -211,8 +209,8 @@ const AudienceBridge = ({
                   content={popoverList}
                   side="bottom"
                   align="center"
-                  sideOffset={10}
-                  classNames={{ content: styles.popoverContent }}
+                  offset={{ side: 10 }}
+                  classes={{ content: styles.popoverContent }}
                   trigger={
                     <button
                       type="button"
