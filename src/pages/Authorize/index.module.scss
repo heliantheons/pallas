@@ -1,50 +1,48 @@
-// ========================================
-// 授权入口页面 - 简洁风格（对齐 Login）
-// ========================================
-
-$bg-color: #f8fafc;
+$canvas-bg: #f6f7f9;
+$surface: #ffffff;
+$ink: #18181b;
+$ink-secondary: #525866;
+$accent: #364fc7;
+$accent-hover: #2b41a8;
+$danger: #dc2626;
+$danger-soft: #fef2f2;
 
 .container {
-  min-height: 100vh;
+  width: 100%;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: $bg-color;
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-    background-size: 32px 32px;
-    pointer-events: none;
-  }
+  padding: 36px 20px;
+  background:
+    radial-gradient(
+      960px 440px at 50% -10%,
+      rgba(54, 79, 199, 0.05),
+      transparent 72%
+    ),
+    $canvas-bg;
 }
 
 .card {
   width: 100%;
-  max-width: 400px;
-  background: #fff;
-  border-radius: 16px;
+  max-width: 416px;
+  background: $surface;
+  border-radius: 22px;
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.04),
-    0 6px 16px rgba(0, 0, 0, 0.06),
-    0 12px 32px rgba(0, 0, 0, 0.04);
-  padding: 40px 36px;
-  position: relative;
-  z-index: 1;
-  animation: cardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  border: 1px solid rgba(0, 0, 0, 0.04);
+    0 1px 3px rgba(24, 24, 27, 0.04),
+    0 20px 48px -24px rgba(24, 24, 27, 0.14);
+  padding: 44px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: cardEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes cardEnter {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -52,67 +50,89 @@ $bg-color: #f8fafc;
   }
 }
 
-// 加载态
-.loading {
+.stateBody {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 48px 0;
-
-  p {
-    margin-top: 16px;
-    color: #6b7280;
-    font-size: 14px;
-  }
 }
 
-// 错误态
-.error {
-  text-align: center;
-  padding: 24px 0;
+.loadingSpinner {
+  width: 28px;
+  height: 28px;
+  color: $accent;
 }
 
-.errorIcon {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto 16px;
-  color: #ef4444;
+.loadingText {
+  margin: 14px 0 0;
+  color: $ink-secondary;
+  font-size: 14px;
+}
 
-  svg {
-    width: 100%;
-    height: 100%;
-  }
+.errorBadge {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: $danger-soft;
+  color: $danger;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
 }
 
 .errorTitle {
   margin: 0 0 8px;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
-  color: #111827;
+  letter-spacing: -0.015em;
+  color: $ink;
 }
 
 .errorMessage {
   margin: 0 0 24px;
-  font-size: 14px;
-  color: #6b7280;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: $ink-secondary;
   word-break: break-word;
 }
 
-.errorAction {
-  min-width: 120px;
-}
-// 响应式
-@media (max-width: 480px) {
-  .container {
-    padding: 16px;
-    background: #fff;
+.primaryAction {
+  min-width: 144px;
+  height: 42px;
+  padding-inline: 22px;
+  border-radius: 9999px;
+  border: none;
+  background: $accent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
 
-    &::before {
-      display: none;
-    }
+  &:hover:not(:disabled) {
+    background: $accent-hover;
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 519px) {
+  .container {
+    padding: 0;
+    background: $surface;
   }
 
   .card {
+    max-width: none;
+    min-height: 100dvh;
+    border-radius: 0;
     box-shadow: none;
-    border: none;
-    padding: 24px 20px;
+    padding: 28px 24px max(24px, env(safe-area-inset-bottom));
+    animation: none;
+  }
+
+  .primaryAction {
+    width: 100%;
+    height: 44px;
   }
 }

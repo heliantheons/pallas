@@ -1,0 +1,345 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Button, Spinner, Typography, toast } from '@heliannuuthus/ui';
+import { ArrowLeft } from 'lucide-react';
+import type { ChallengeResponse, ChannelType } from '@/types';
+import { initiateChallenge, continueChallenge } from '@/services/api';
+import { CHALLENGE_AUDIENCE, IRIS_AUTH_CONFIG } from '@/config/env';
+import {
+  isRateLimitError,
+  getRateLimitData,
+  isChallengeExpiredError,
+  isPreconditionRequiredError,
+  showError,
+} from '@/utils/error';
+import { getBrandLogoUrl } from '@/constants/logos';
+import CaptchaStep from '@/components/CaptchaStep';
+import ChallengeVerify from '@/pages/Login/components/ChallengeVerify';
+import styles from './index.module.scss';
+
+type ViewState = 'init' | 'captcha' | 'code_input' | 'invalid';
+
+const SUPPORTED_CHANNELS: readonly ChannelType[] = [
+  'email-code',
+  'sms-code',
+  'totp',
+  'webauthn',
+  'telegram-code',
+];
+
+const resolveChannelType = (raw?: string | null): ChannelType => {
+  if (raw && (SUPPORTED_CHANNELS as readonly string[]).includes(raw)) {
+    return raw as ChannelType;
+  }
+  return 'email-code';
+};
+
+interface VerifyRouteState {
+  type?: string;
+  channelType?: ChannelType;
+  channel?: string;
+  returnTo?: string;
+}
+
+interface CaptchaConfig {
+  siteKey: string;
+  strategy: string;
+  challengeId: string;
+}
+
+const DEFAULT_RETRY_AFTER = 60;
+
+const sanitizeReturnTo = (target?: string | null): string => {
+  if (!target) return '/u';
+  if (target.startsWith('/') && !target.startsWith('//')) {
+    return target;
+  }
+  return '/u';
+};
+
+const VerifyPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const state = (location.state ?? {}) as VerifyRouteState;
+  const challengeType = state.type || searchParams.get('type') || 'verify';
+  const channelType = resolveChannelType(
+    state.channelType || searchParams.get('channel_type')
+  );
+  const channel = state.channel || searchParams.get('channel') || '';
+  const returnTo = sanitizeReturnTo(
+    state.returnTo || searchParams.get('return_to')
+  );
+
+  const [viewState, setViewState] = useState<ViewState>(() =>
+    channel ? 'init' : 'invalid'
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [challenge, setChallenge] = useState<ChallengeResponse | null>(null);
+  const [captchaConfig, setCaptchaConfig] = useState<CaptchaConfig | null>(
+    null
+  );
+  const [brandLogoFailed, setBrandLogoFailed] = useState(false);
+  const hasInitiatedRef = useRef(false);
+
+  const handleBack = useCallback(() => {
+    navigate(returnTo, { replace: true });
+  }, [navigate, returnTo]);
+
+  const startChallenge = useCallback(async () => {
+    if (!channel) {
+      setViewState('invalid');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await initiateChallenge({
+        client_id: IRIS_AUTH_CONFIG.clientId,
+        audience: CHALLENGE_AUDIENCE,
+        type: challengeType,
+        channel_type: channelType,
+        channel,
+      });
+
+      const captcha = response.required?.captcha;
+      if (captcha?.identifier) {
+        setCaptchaConfig({
+          siteKey: captcha.identifier,
+          strategy: captcha.strategy?.[0] ?? 'turnstile',
+          challengeId: response.challenge_id,
+        });
+        setViewState('captcha');
+      } else {
+        setChallenge({
+          challenge_id: response.challenge_id,
+          type: channelType,
+          hint: `验证码已发送至 ${channel}`,
+          retry_after: response.retry_after ?? DEFAULT_RETRY_AFTER,
+          principal: channel,
+        });
+        setViewState('code_input');
+      }
+    } catch (error: unknown) {
+      if (isRateLimitError(error)) {
+        const info = getRateLimitData(error);
+        const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
+        toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
+        if (info?.challengeId) {
+          setChallenge({
+            challenge_id: info.challengeId,
+            type: channelType,
+            hint: `请求过于频繁，请 ${retryAfter} 秒后重试`,
+            retry_after: retryAfter,
+            principal: channel,
+          });
+          setViewState('code_input');
+        } else {
+          handleBack();
+        }
+      } else {
+        showError(error);
+        handleBack();
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [channel, challengeType, channelType, handleBack]);
+
+  useEffect(() => {
+    if (!channel || hasInitiatedRef.current) return;
+    hasInitiatedRef.current = true;
+    void startChallenge();
+  }, [channel, startChallenge]);
+
+  const handleCaptchaSuccess = useCallback(
+    async (token: string) => {
+      if (!captchaConfig) return;
+
+      setChallenge({
+        challenge_id: captchaConfig.challengeId,
+        type: channelType,
+        hint: '验证码发送中...',
+        retry_after: DEFAULT_RETRY_AFTER,
+        principal: channel,
+      });
+      setViewState('code_input');
+      setIsSending(true);
+
+      try {
+        await continueChallenge(captchaConfig.challengeId, {
+          type: 'captcha',
+          strategy: captchaConfig.strategy,
+          proof: token,
+        });
+        setChallenge((prev) =>
+          prev ? { ...prev, hint: `验证码已发送至 ${channel}` } : prev
+        );
+        toast.success('验证码已发送');
+      } catch (error: unknown) {
+        if (isRateLimitError(error)) {
+          const info = getRateLimitData(error);
+          const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
+          toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
+          setChallenge((prev) =>
+            prev ? { ...prev, retry_after: retryAfter } : prev
+          );
+        } else {
+          showError(error);
+          setViewState('captcha');
+        }
+      } finally {
+        setIsSending(false);
+      }
+    },
+    [captchaConfig, channel, channelType]
+  );
+
+  const handleResend = useCallback(async () => {
+    await startChallenge();
+  }, [startChallenge]);
+
+  const handleContinue = useCallback(
+    async (code: string) => {
+      if (!challenge) return;
+
+      setIsLoading(true);
+      try {
+        const verifyResponse = await continueChallenge(challenge.challenge_id, {
+          type: channelType,
+          proof: code,
+        });
+
+        if (
+          verifyResponse.required &&
+          Object.keys(verifyResponse.required).length > 0
+        ) {
+          toast.warning('请先完成前置安全验证');
+          return;
+        }
+
+        if (!verifyResponse.verified) {
+          toast.error('验证码错误，请重试');
+          return;
+        }
+
+        toast.success('验证通过');
+        navigate(returnTo, {
+          replace: true,
+          state: {
+            verified: true,
+            challengeToken: verifyResponse.challenge_token,
+            channelType,
+            channel,
+          },
+        });
+      } catch (error: unknown) {
+        if (isRateLimitError(error)) {
+          const info = getRateLimitData(error);
+          toast.warning(`请求过于频繁，请 ${info?.retryAfter || 60} 秒后重试`);
+        } else if (isChallengeExpiredError(error)) {
+          toast.warning('验证码已过期，请重新发送');
+          void handleResend();
+        } else if (isPreconditionRequiredError(error)) {
+          const authError = error as {
+            data?: {
+              required?: Record<
+                string,
+                { identifier?: string; strategy?: string[] }
+              >;
+            };
+          };
+          const captcha = authError.data?.required?.captcha;
+          if (captcha?.identifier) {
+            setCaptchaConfig({
+              siteKey: captcha.identifier,
+              strategy: captcha.strategy?.[0] ?? 'turnstile',
+              challengeId: challenge.challenge_id,
+            });
+            setViewState('captcha');
+          } else {
+            showError(error);
+          }
+        } else {
+          showError(error);
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [challenge, channelType, channel, navigate, returnTo, handleResend]
+  );
+
+  const candidateLogoUrl = getBrandLogoUrl('iris') || '/pallas.svg';
+  const irisLogoUrl = brandLogoFailed ? '/pallas.svg' : candidateLogoUrl;
+
+  return (
+    <div className={styles.container}>
+      <section className={styles.card}>
+        <div className={styles.brandRow}>
+          <img
+            src={irisLogoUrl}
+            alt="Iris"
+            width={34}
+            height={34}
+            className={styles.brandLogo}
+            onError={() => {
+              if (!brandLogoFailed && irisLogoUrl !== '/pallas.svg') {
+                setBrandLogoFailed(true);
+              }
+            }}
+          />
+          <Typography.Text size="sm" weight="semibold">
+            安全验证
+          </Typography.Text>
+        </div>
+
+        <div className={styles.body}>
+          {viewState === 'invalid' && (
+            <div className={styles.centerState}>
+              <Typography.Text size="sm" tone="muted">
+                缺少待验证的目标信息，请从个人中心重新发起验证
+              </Typography.Text>
+              <Button type="button" variant="outline" onClick={handleBack}>
+                <ArrowLeft size={14} aria-hidden="true" />
+                返回个人中心
+              </Button>
+            </div>
+          )}
+
+          {viewState === 'init' && (
+            <div className={styles.centerState}>
+              <Spinner size="lg" />
+              <Typography.Text size="sm" tone="muted">
+                正在发起验证...
+              </Typography.Text>
+            </div>
+          )}
+
+          {viewState === 'captcha' && captchaConfig && (
+            <CaptchaStep
+              siteKey={captchaConfig.siteKey}
+              onSuccess={(token) => void handleCaptchaSuccess(token)}
+              onCancel={handleBack}
+            />
+          )}
+
+          {viewState === 'code_input' && challenge && (
+            <ChallengeVerify
+              challenge={challenge}
+              loading={isLoading}
+              sending={isSending}
+              onContinue={(code) => void handleContinue(code)}
+              onCancel={handleBack}
+              onResend={() => void handleResend()}
+            />
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default VerifyPage;

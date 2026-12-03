@@ -1,43 +1,83 @@
-/**
- * iris 域名下的个人信息页面（/u）
- *
- * 使用 irisApi（Bearer Token）替代原有的 Cookie API
- */
-
-import { useState } from 'react';
-import { Avatar, Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
-import { CheckCircle2, IdCard, Mail, Phone, User } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import {
+  Avatar,
+  Button,
+  Input,
+  Item,
+  Separator,
+  Spinner,
+  Tag,
+  Tooltip,
+  Typography,
+  toast,
+} from '@heliannuuthus/ui';
+import { Check, Copy, Mail, Phone } from 'lucide-react';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuth } from '@/providers/AuthProvider';
 import { updateProfile } from '@/services/irisApi';
+import { getAvatarInitial } from '@/constants/logos';
 import { showError } from '@/utils/error';
-import type { UserProfile, UpdateProfileRequest } from '@/types';
-import { useOutletContext } from 'react-router-dom';
+import type { UserProfile } from '@/types';
 import styles from './ProfileInfo.module.scss';
 
 interface UserLayoutContext {
   profile: UserProfile | null;
-  reloadProfile: () => void;
+  reloadProfile: () => Promise<void> | void;
+}
+
+interface VerifyReturnState {
+  verified?: boolean;
 }
 
 const IrisProfileInfo = () => {
   const { profile, reloadProfile } = useOutletContext<UserLayoutContext>();
   const { auth } = useAuth();
-  const form = Form.useForm<UpdateProfileRequest>({
-    defaultValues: {
-      nickname: profile?.nickname ?? '',
-      picture: profile?.picture ?? '',
-    },
-  });
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [editingNickname, setEditingNickname] = useState(false);
+  const [nicknameDraft, setNicknameDraft] = useState('');
   const [loading, setLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+
+  // 从统一验证页 /verify 返回后刷新资料状态
+  useEffect(() => {
+    const state = location.state as VerifyReturnState | null;
+    if (!state?.verified) return;
+    void reloadProfile();
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate, reloadProfile]);
 
   if (!profile) return null;
 
-  const handleSubmit = async (values: UpdateProfileRequest) => {
+  const displayName = profile.nickname || '用户';
+
+  const handleOpenEdit = () => {
+    setNicknameDraft(profile.nickname ?? '');
+    setEditingNickname(true);
+  };
+
+  const handleCancelEdit = () => {
+    setNicknameDraft(profile.nickname ?? '');
+    setEditingNickname(false);
+  };
+
+  const handleSaveNickname = async () => {
+    const trimmed = nicknameDraft.trim();
+    if (trimmed.length > 50) {
+      toast.error('昵称不能超过 50 个字符');
+      return;
+    }
+    if (trimmed === (profile.nickname ?? '').trim()) {
+      setEditingNickname(false);
+      return;
+    }
     try {
       setLoading(true);
-      await updateProfile(auth, values);
-      toast.success('资料更新成功');
-      reloadProfile();
+      await updateProfile(auth, { nickname: trimmed });
+      toast.success('昵称已更新');
+      setEditingNickname(false);
+      await reloadProfile();
     } catch (error: unknown) {
       showError(error);
     } finally {
@@ -45,84 +85,208 @@ const IrisProfileInfo = () => {
     }
   };
 
+  const handleCopyId = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.id);
+      setCopiedId(true);
+      toast.success('已复制账户 ID');
+      window.setTimeout(() => setCopiedId(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleStartVerifyEmail = () => {
+    if (!profile.email) return;
+    navigate('/verify', {
+      state: {
+        type: 'verify',
+        channelType: 'email-code',
+        channel: profile.email,
+        returnTo: '/u',
+      },
+    });
+  };
+
   return (
     <div className={styles.container}>
-      <Form form={form} onSubmit={handleSubmit} className={styles.form}>
-        <section className={styles.profileCard}>
-          <div className={styles.avatarPreview}>
-            <Avatar
-              alt={profile.nickname || '用户'}
-              src={profile.picture}
-              fallback={<User size={26} aria-hidden="true" />}
-              style={{ width: 68, height: 68 }}
-              className={styles.avatar}
-            />
-            <div>
-              <strong>公开资料</strong>
-              <span>这些信息会显示在使用统一身份的服务中。</span>
-            </div>
-          </div>
-          <Form.Field
-            label="昵称"
-            name="nickname"
-            rules={{
-              maxLength: { value: 50, message: '昵称不能超过 50 个字符' },
-            }}
-          >
-            <Input
-              prefix={<User size={15} aria-hidden="true" />}
-              placeholder="请输入昵称"
-            />
-          </Form.Field>
-          <Form.Field label="头像地址" name="picture">
-            <Input
-              prefix={<IdCard size={15} aria-hidden="true" />}
-              placeholder="https://example.com/avatar.png"
-            />
-          </Form.Field>
-          <div className={styles.formActions}>
-            <Button
-              type="submit"
-              disabled={loading}
-              className={styles.submitBtn}
-            >
-              {loading ? <Spinner size="sm" /> : null}
-              保存修改
-            </Button>
-          </div>
-        </section>
-      </Form>
+      {/* 顶部横向身份行：适中圆形头像在左 + 单行原地编辑昵称 & 账户 ID 在右 */}
+      <section className={styles.profileHeader}>
+        <Avatar
+          shape="circle"
+          src={profile.picture}
+          alt={displayName}
+          className={styles.profileAvatar}
+          fallback={{
+            children: getAvatarInitial(profile.nickname),
+            className: styles.profileAvatarFallback,
+          }}
+        />
 
-      <section className={styles.contactCard} aria-labelledby="contact-title">
-        <header>
-          <div>
-            <h3 id="contact-title">联系信息</h3>
-            <p>联系信息由身份认证服务管理。</p>
+        <div className={styles.identityBody}>
+          <div className={styles.nameRow}>
+            {editingNickname ? (
+              <>
+                <Input
+                  value={nicknameDraft}
+                  onChange={(e) => setNicknameDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void handleSaveNickname();
+                    } else if (e.key === 'Escape') {
+                      handleCancelEdit();
+                    }
+                  }}
+                  maxLength={50}
+                  placeholder="请输入显示昵称"
+                  disabled={loading}
+                  autoFocus
+                  className={styles.nicknameInput}
+                />
+                <div className={styles.nameActions}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={loading}
+                    onClick={handleCancelEdit}
+                  >
+                    取消
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={loading}
+                    onClick={() => void handleSaveNickname()}
+                  >
+                    {loading ? <Spinner size="sm" /> : null}
+                    保存
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Typography.Title level={4} className={styles.displayName}>
+                  {displayName}
+                </Typography.Title>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleOpenEdit}
+                >
+                  编辑昵称
+                </Button>
+              </>
+            )}
           </div>
-          <span>只读</span>
-        </header>
-        <dl>
-          <div>
-            <dt>
-              <Mail size={14} aria-hidden="true" /> 邮箱
-            </dt>
-            <dd>
-              {profile.email || '未绑定'}
-              {profile.email_verified && (
-                <span className={styles.verified}>
-                  <CheckCircle2 size={12} aria-hidden="true" /> 已验证
-                </span>
-              )}
-            </dd>
+
+          <div className={styles.accountIdRow}>
+            <Typography.Code className={styles.accountIdCode}>
+              {profile.id}
+            </Typography.Code>
+            <Tooltip
+              content={copiedId ? '已复制' : '复制账户 ID'}
+              placement="top"
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                className={styles.copyIconBtn}
+                onClick={() => void handleCopyId()}
+                aria-label="复制账户 ID"
+              >
+                {copiedId ? (
+                  <Check size={12} aria-hidden="true" />
+                ) : (
+                  <Copy size={12} aria-hidden="true" />
+                )}
+              </Button>
+            </Tooltip>
           </div>
-          <div>
-            <dt>
-              <Phone size={14} aria-hidden="true" /> 手机号
-            </dt>
-            <dd>{profile.phone || '未绑定'}</dd>
-          </div>
-        </dl>
+        </div>
       </section>
+
+      <Separator />
+
+      {/* 下方通栏联系方式清单（点击未验证直接跳转统一验证页 /verify） */}
+      <Item.Group
+        separator
+        className={styles.contactGroup}
+        items={[
+          {
+            key: 'email',
+            className: styles.contactItem,
+            media: {
+              type: 'icon',
+              content: <Mail size={16} aria-hidden="true" />,
+            },
+            classes: {
+              media: styles.itemMedia,
+              title: styles.itemTitle,
+            },
+            title: (
+              <>
+                <span>电子邮箱</span>
+                {profile.email ? (
+                  profile.email_verified ? (
+                    <Tag type="success">已验证</Tag>
+                  ) : (
+                    <Tag
+                      type="warning"
+                      role="button"
+                      tabIndex={0}
+                      className={styles.clickableTag}
+                      onClick={handleStartVerifyEmail}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleStartVerifyEmail();
+                        }
+                      }}
+                      title="前往验证此邮箱"
+                    >
+                      未验证 · 点击验证
+                    </Tag>
+                  )
+                ) : null}
+              </>
+            ),
+            description: profile.email || '未绑定',
+            actions:
+              profile.email && !profile.email_verified ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleStartVerifyEmail}
+                >
+                  开始验证
+                </Button>
+              ) : undefined,
+          },
+          {
+            key: 'phone',
+            className: styles.contactItem,
+            media: {
+              type: 'icon',
+              content: <Phone size={16} aria-hidden="true" />,
+            },
+            classes: {
+              media: styles.itemMedia,
+              title: styles.itemTitle,
+            },
+            title: '手机号码',
+            description: profile.phone ? (
+              <span className={styles.monoValue}>{profile.phone}</span>
+            ) : (
+              '未绑定'
+            ),
+          },
+        ]}
+      />
     </div>
   );
 };

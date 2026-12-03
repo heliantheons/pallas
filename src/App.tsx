@@ -13,10 +13,10 @@ import PrivacyPage from './pages/Privacy/index.tsx';
 // Iris 用户中心页面（OAuth Bearer Token 认证，挂载在 /u 子路径）
 import UserLayout from './layouts/UserLayout.tsx';
 import AuthCallbackPage from './pages/AuthCallback/index.tsx';
+import VerifyPage from './pages/Verify/index.tsx';
 import IrisProfileInfo from './pages/Profile/components/IrisProfileInfo.tsx';
 import IrisSecuritySettings from './pages/Profile/components/IrisSecuritySettings.tsx';
 import IrisLinkedAccounts from './pages/Profile/components/IrisLinkedAccounts.tsx';
-
 /**
  * 仅包裹用户中心与 OAuth 回调路由的 AuthProvider 边界，
  * 避免 OAuth Bearer 认证初始化干扰 /authorize、/login、/binding 的 Cookie 认证流。
@@ -43,6 +43,7 @@ function App() {
         {/* Iris 用户中心路由（与 Aegis 同源） */}
         <Route element={<IrisAuthBoundary />}>
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/verify" element={<VerifyPage />} />
           <Route path="/u" element={<UserLayout />}>
             <Route index element={<IrisProfileInfo />} />
             <Route path="s" element={<IrisSecuritySettings />} />

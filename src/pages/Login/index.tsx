@@ -18,6 +18,7 @@ import {
   getRateLimitData,
 } from '@/utils/error';
 import { smartNavigate } from '@/utils/navigation';
+import { resolveBrandLogoUrl } from '@/constants/logos';
 import { passkeyUserCache } from '@/utils/passkeyCache';
 import type {
   ConnectionsMap,
@@ -45,35 +46,50 @@ import styles from './index.module.scss';
 const MAX_VISIBLE_SERVICES = 4;
 
 interface AudienceBridgeProps {
+  appId?: string;
   appLogoUrl?: string;
   appName?: string;
   services: ServiceInfo[];
 }
 
-const ServiceTileIcon = ({ service }: { service: ServiceInfo }) =>
-  service.logo_url ? (
-    <img
-      src={service.logo_url}
-      alt=""
-      width={22}
-      height={22}
-      className={styles.serviceLogo}
-      referrerPolicy="no-referrer"
-    />
-  ) : (
+const ServiceTileIcon = ({ service }: { service: ServiceInfo }) => {
+  const logoSrc = resolveBrandLogoUrl(service.logo_url, service.service_id);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (logoSrc && failedSrc !== logoSrc) {
+    return (
+      <img
+        src={logoSrc}
+        alt=""
+        width={32}
+        height={32}
+        className={styles.serviceLogo}
+        referrerPolicy="no-referrer"
+        onError={() => setFailedSrc(logoSrc)}
+      />
+    );
+  }
+
+  return (
     <span className={styles.serviceFallback} aria-hidden="true">
       {service.name.slice(0, 1).toUpperCase()}
     </span>
   );
+};
 
 const AudienceBridge = ({
+  appId,
   appLogoUrl,
   appName,
   services,
 }: AudienceBridgeProps) => {
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [appLogoFailed, setAppLogoFailed] = useState(false);
   const visibleServices = services.slice(0, MAX_VISIBLE_SERVICES);
   const overflowCount = Math.max(0, services.length - MAX_VISIBLE_SERVICES);
+  const candidateAppLogo =
+    resolveBrandLogoUrl(appLogoUrl, appId || 'aegis') || '/aegis.svg';
+  const resolvedAppLogo = appLogoFailed ? '/aegis.svg' : candidateAppLogo;
 
   const popoverList = (
     <div className={styles.servicePopoverList}>
@@ -100,24 +116,19 @@ const AudienceBridge = ({
   return (
     <div className={styles.bridgeRow}>
       <span className={styles.appTile} title={appName || 'Aegis'}>
-        {appLogoUrl ? (
-          <img
-            src={appLogoUrl}
-            alt={appName || 'Application'}
-            width={24}
-            height={24}
-            className={styles.appLogo}
-            referrerPolicy="no-referrer"
-          />
-        ) : (
-          <img
-            src="/aegis.svg"
-            alt="Aegis"
-            width={24}
-            height={24}
-            className={styles.appLogo}
-          />
-        )}
+        <img
+          src={resolvedAppLogo}
+          alt={appName || 'Aegis'}
+          width={34}
+          height={34}
+          className={styles.appLogo}
+          referrerPolicy="no-referrer"
+          onError={() => {
+            if (!appLogoFailed && resolvedAppLogo !== '/aegis.svg') {
+              setAppLogoFailed(true);
+            }
+          }}
+        />
       </span>
 
       {services.length > 0 && (
@@ -661,6 +672,7 @@ const LoginPage = () => {
                 {staffStep === 'email' && (
                   <header className={styles.header}>
                     <AudienceBridge
+                      appId={authContext?.application?.app_id}
                       appLogoUrl={authContext?.application?.logo_url}
                       appName={authContext?.application?.name}
                       services={requestedServices}

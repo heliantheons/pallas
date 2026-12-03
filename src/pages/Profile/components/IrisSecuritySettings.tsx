@@ -1,21 +1,24 @@
-/**
- * iris 域名下的安全设置页面（/u/s 子路由）
- *
- * 使用 irisApi（Bearer Token）替代原有的 Cookie API
- */
-
 import { useState, useEffect, useCallback } from 'react';
 import {
   AlertDialog,
   Button,
-  Card,
   Dialog,
-  Empty,
   Input,
+  Item,
+  Separator,
   Spinner,
+  Tag,
+  Typography,
   toast,
 } from '@heliannuuthus/ui';
-import { ShieldCheck, KeyRound, Trash2, Plus } from 'lucide-react';
+import {
+  Copy,
+  Check,
+  Fingerprint,
+  KeyRound,
+  Plus,
+  ShieldCheck,
+} from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '@/providers/AuthProvider';
 import {
@@ -41,8 +44,21 @@ import styles from './SecuritySettings.module.scss';
 
 const formatCredentialId = (credentialId?: string): string => {
   if (!credentialId) return '';
-  if (credentialId.length <= 20) return credentialId;
-  return `${credentialId.slice(0, 12)}...${credentialId.slice(-6)}`;
+  if (credentialId.length <= 22) return credentialId;
+  return `${credentialId.slice(0, 12)}…${credentialId.slice(-6)}`;
+};
+
+const formatDateTime = (iso?: string): string => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 const IrisSecuritySettings = () => {
@@ -54,6 +70,7 @@ const IrisSecuritySettings = () => {
   const [totpSetup, setTotpSetup] = useState<SetupTOTPResponse | null>(null);
   const [totpCode, setTotpCode] = useState('');
   const [totpLoading, setTotpLoading] = useState(false);
+  const [copiedSecret, setCopiedSecret] = useState(false);
 
   const [webauthnLoading, setWebauthnLoading] = useState(false);
 
@@ -93,6 +110,8 @@ const IrisSecuritySettings = () => {
       const response = await setupMFA(auth, { type: 'totp' });
       if (response.type === 'totp') {
         setTotpSetup(response as SetupTOTPResponse);
+        setTotpCode('');
+        setCopiedSecret(false);
         setTotpModalVisible(true);
       }
     } catch (error: unknown) {
@@ -103,18 +122,18 @@ const IrisSecuritySettings = () => {
   };
 
   const handleConfirmTOTP = async () => {
-    if (!totpSetup || !totpCode) return;
+    if (!totpSetup || totpCode.length !== 6) return;
     try {
       setTotpLoading(true);
       await completeMFA(auth, totpSetup.uid, {
         type: 'totp',
         code: totpCode,
       });
-      toast.success('TOTP 绑定成功');
+      toast.success('身份验证器绑定成功');
       setTotpModalVisible(false);
       setTotpSetup(null);
       setTotpCode('');
-      loadMFAStatus();
+      void loadMFAStatus();
     } catch (error: unknown) {
       showError(error);
     } finally {
@@ -122,11 +141,23 @@ const IrisSecuritySettings = () => {
     }
   };
 
+  const handleCopySecret = async () => {
+    if (!totpSetup?.secret) return;
+    try {
+      await navigator.clipboard.writeText(totpSetup.secret);
+      setCopiedSecret(true);
+      toast.success('密钥已复制');
+      window.setTimeout(() => setCopiedSecret(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
   const handleDeleteTOTP = async () => {
     try {
       await deleteMFA(auth, { type: 'totp' });
-      toast.success('TOTP 已删除');
-      loadMFAStatus();
+      toast.success('身份验证器已停用');
+      void loadMFAStatus();
     } catch (error: unknown) {
       showError(error);
     }
@@ -157,9 +188,9 @@ const IrisSecuritySettings = () => {
       });
 
       if ('success' in finishResponse && finishResponse.success) {
-        toast.success('安全密钥添加成功');
+        toast.success('安全密钥已添加');
         passkeyUserCache.commitPasskeyUserHint(IRIS_AUTH_CONFIG.domainId);
-        loadMFAStatus();
+        void loadMFAStatus();
       } else {
         throw new Error('注册失败');
       }
@@ -177,14 +208,16 @@ const IrisSecuritySettings = () => {
         type: 'webauthn',
         credential_id: credentialId,
       });
-      toast.success('安全密钥已删除');
-      const remaining = webauthnCredentials?.filter(
-        (c) => c.credential_id !== credentialId
+      toast.success('安全密钥已移除');
+      const remaining = (mfaStatus?.credentials || []).filter(
+        (c) =>
+          (c.type === 'webauthn' || c.type === 'passkey') &&
+          c.credential_id !== credentialId
       );
-      if (!remaining || remaining.length === 0) {
+      if (remaining.length === 0) {
         passkeyUserCache.clear(IRIS_AUTH_CONFIG.domainId);
       }
-      loadMFAStatus();
+      void loadMFAStatus();
     } catch (error: unknown) {
       showError(error);
     }
@@ -198,151 +231,183 @@ const IrisSecuritySettings = () => {
     );
   }
 
-  const totpCredential = mfaStatus?.credentials.find((c) => c.type === 'totp');
-  const webauthnCredentials = mfaStatus?.credentials.filter(
-    (c) => c.type === 'webauthn' || c.type === 'passkey'
-  );
+  const totpEnabled = mfaStatus?.status?.totp_enabled ?? false;
+  const webauthnCredentials: CredentialSummary[] = (
+    mfaStatus?.credentials || []
+  ).filter((c) => c.type === 'webauthn' || c.type === 'passkey');
 
   return (
     <div className={styles.container}>
-      <Card
-        header={{
-          title: (
-            <span className={styles.cardTitle}>
-              <ShieldCheck size={18} aria-hidden="true" /> 验证器应用 (TOTP)
-            </span>
-          ),
-          action: totpCredential ? (
-            <AlertDialog
-              title="确认删除"
-              description="删除 TOTP 后，您将无法使用验证器应用进行二次验证。确定要删除吗？"
-              confirm={{
-                label: '确认删除',
-                variant: 'destructive',
-                onClick: () => void handleDeleteTOTP(),
-              }}
-              cancel={{ label: '取消' }}
-              trigger={
-                <Button type="button" variant="destructive" size="sm">
-                  <Trash2 size={14} aria-hidden="true" />
-                  删除
-                </Button>
-              }
-            />
-          ) : (
-            <Button
-              type="button"
+      {/* 两步验证（TOTP） */}
+      <section className={styles.section}>
+        <Typography.Text
+          size="sm"
+          tone="muted"
+          weight="medium"
+          className={styles.sectionLabel}
+        >
+          两步验证
+        </Typography.Text>
+
+        <Item
+          className={styles.listItem}
+          media={{
+            type: 'icon',
+            content: <ShieldCheck size={16} aria-hidden="true" />,
+          }}
+          classes={{
+            media: styles.itemMedia,
+            title: styles.itemTitle,
+          }}
+          title={
+            <>
+              <span>身份验证器 (TOTP)</span>
+              <Tag type={totpEnabled ? 'success' : 'default'}>
+                {totpEnabled ? '已启用' : '未启用'}
+              </Tag>
+            </>
+          }
+          description="通过 Google Authenticator、1Password 等应用生成 6 位动态口令"
+          actions={
+            totpEnabled ? (
+              <AlertDialog
+                title="停用身份验证器"
+                description="停用后登录时将不再要求输入动态验证码。确定要停用吗？"
+                confirm={{
+                  label: '确认停用',
+                  variant: 'destructive',
+                  onClick: () => void handleDeleteTOTP(),
+                }}
+                cancel={{ label: '取消' }}
+                trigger={
+                  <Button type="button" variant="destructive" size="sm">
+                    停用
+                  </Button>
+                }
+              />
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={totpLoading}
+                onClick={() => void handleSetupTOTP()}
+              >
+                {totpLoading ? <Spinner size="sm" /> : null}
+                立即启用
+              </Button>
+            )
+          }
+        />
+      </section>
+
+      <Separator />
+
+      {/* 通行密钥与安全密钥 */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeadingGroup}>
+            <Typography.Text
               size="sm"
-              onClick={handleSetupTOTP}
-              disabled={totpLoading}
+              tone="muted"
+              weight="medium"
+              className={styles.sectionLabel}
             >
-              {totpLoading ? (
-                <Spinner size="sm" />
-              ) : (
-                <Plus size={14} aria-hidden="true" />
-              )}
-              设置
-            </Button>
-          ),
-        }}
-        className={styles.card}
-      >
-        {totpCredential ? (
-          <div className={styles.credentialInfo}>
-            <p className={styles.status}>
-              <span className={styles.enabled}>已启用</span>
-            </p>
-            {totpCredential.last_used_at && (
-              <p className={styles.lastUsed}>
-                最后使用:{' '}
-                {new Date(totpCredential.last_used_at).toLocaleString()}
-              </p>
+              通行密钥与安全密钥
+            </Typography.Text>
+            <Typography.Text size="sm" tone="muted">
+              使用指纹、面容 ID 或硬件安全密钥快速无密码登录
+            </Typography.Text>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={webauthnLoading}
+            onClick={() => void handleSetupWebAuthn()}
+          >
+            {webauthnLoading ? (
+              <Spinner size="sm" />
+            ) : (
+              <Plus size={14} aria-hidden="true" />
             )}
-          </div>
-        ) : (
-          <p className={styles.description}>
-            使用 Google Authenticator、Microsoft Authenticator
-            等验证器应用生成一次性验证码
-          </p>
-        )}
-      </Card>
+            添加密钥
+          </Button>
+        </div>
 
-      <Card
-        header={{
-          title: (
-            <span className={styles.cardTitle}>
-              <KeyRound size={18} aria-hidden="true" /> 安全密钥 / Passkey
-            </span>
-          ),
-          action: (
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleSetupWebAuthn}
-              disabled={webauthnLoading}
-            >
-              {webauthnLoading ? (
-                <Spinner size="sm" />
-              ) : (
-                <Plus size={14} aria-hidden="true" />
-              )}
-              添加
-            </Button>
-          ),
-        }}
-        className={styles.card}
-      >
-        {webauthnCredentials && webauthnCredentials.length > 0 ? (
-          <div className={styles.credentialList}>
-            {webauthnCredentials.map((cred: CredentialSummary) => (
-              <div key={cred.id} className={styles.credentialItem}>
-                <div className={styles.credentialDetails}>
-                  <KeyRound
-                    size={18}
-                    className={styles.credentialIcon}
-                    aria-hidden="true"
+        {webauthnCredentials.length > 0 ? (
+          <Item.Group
+            separator
+            className={styles.credGroup}
+            items={webauthnCredentials.map((cred) => {
+              const isPasskey = cred.type === 'passkey';
+              const metaText = cred.last_used_at
+                ? `最近使用 ${formatDateTime(cred.last_used_at)}`
+                : `添加于 ${formatDateTime(cred.created_at)}`;
+
+              return {
+                key: cred.id,
+                className: styles.listItem,
+                media: {
+                  type: 'icon' as const,
+                  content: isPasskey ? (
+                    <Fingerprint size={16} aria-hidden="true" />
+                  ) : (
+                    <KeyRound size={16} aria-hidden="true" />
+                  ),
+                },
+                classes: {
+                  media: styles.itemMedia,
+                  title: styles.itemTitle,
+                },
+                title: (
+                  <>
+                    <span>{isPasskey ? '通行密钥' : '安全密钥'}</span>
+                    <Tag type={isPasskey ? 'primary' : 'default'}>
+                      {isPasskey ? 'Passkey' : 'WebAuthn'}
+                    </Tag>
+                    {cred.credential_id ? (
+                      <Typography.Code className={styles.credId}>
+                        {formatCredentialId(cred.credential_id)}
+                      </Typography.Code>
+                    ) : null}
+                  </>
+                ),
+                description: metaText,
+                actions: (
+                  <AlertDialog
+                    title="移除此安全密钥"
+                    description="移除后将无法继续使用该密钥登录当前账户。确定要移除吗？"
+                    confirm={{
+                      label: '确认移除',
+                      variant: 'destructive',
+                      onClick: () =>
+                        void handleDeleteWebAuthn(cred.credential_id || ''),
+                    }}
+                    cancel={{ label: '取消' }}
+                    trigger={
+                      <Button type="button" variant="destructive" size="xs">
+                        移除
+                      </Button>
+                    }
                   />
-                  <div>
-                    <p className={styles.credentialType}>
-                      {cred.type === 'passkey' ? 'Passkey' : '安全密钥'}
-                    </p>
-                    <p className={styles.credentialId}>
-                      {formatCredentialId(cred.credential_id)}
-                    </p>
-                    {cred.last_used_at && (
-                      <p className={styles.lastUsed}>
-                        最后使用: {new Date(cred.last_used_at).toLocaleString()}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <AlertDialog
-                  title="确认删除"
-                  description="删除此安全密钥后，您将无法使用它进行登录。确定要删除吗？"
-                  confirm={{
-                    label: '确认删除',
-                    variant: 'destructive',
-                    onClick: () =>
-                      void handleDeleteWebAuthn(cred.credential_id || ''),
-                  }}
-                  cancel={{ label: '取消' }}
-                  trigger={
-                    <Button type="button" variant="destructive" size="sm">
-                      <Trash2 size={14} aria-hidden="true" />
-                      删除
-                    </Button>
-                  }
-                />
-              </div>
-            ))}
-          </div>
+                ),
+              };
+            })}
+          />
         ) : (
-          <Empty title="暂无安全密钥" />
+          <div className={styles.emptyBlock}>
+            <Typography.Text size="sm" tone="muted">
+              尚未添加通行密钥或硬件安全密钥
+            </Typography.Text>
+          </div>
         )}
-      </Card>
+      </section>
 
+      {/* TOTP 绑定弹窗 */}
       <Dialog
-        title="设置验证器应用"
+        title="绑定身份验证器"
+        description="使用验证器应用扫描二维码并输入 6 位动态口令"
         open={totpModalVisible}
         onOpenChange={(nextOpen) => {
           if (!nextOpen) {
@@ -351,32 +416,58 @@ const IrisSecuritySettings = () => {
             setTotpCode('');
           }
         }}
-        styles={{ content: { maxWidth: 400 } }}
+        classes={{ content: styles.totpDialog }}
       >
         {totpSetup && (
-          <div className={styles.totpSetup}>
-            <p className={styles.totpStep}>1. 使用验证器应用扫描下方二维码</p>
-            <div className={styles.qrcode}>
-              <QRCodeSVG value={totpSetup.otpauth_uri} size={200} />
+          <div className={styles.totpBody}>
+            <div className={styles.qrFrame}>
+              <QRCodeSVG value={totpSetup.otpauth_uri} size={176} />
             </div>
-            <p className={styles.totpStep}>或手动输入密钥:</p>
-            <div className={styles.secretKey}>
-              <code>{totpSetup.secret}</code>
+
+            <div className={styles.secretRow}>
+              <Typography.Code className={styles.secretCode}>
+                {totpSetup.secret}
+              </Typography.Code>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => void handleCopySecret()}
+              >
+                {copiedSecret ? (
+                  <>
+                    <Check size={12} aria-hidden="true" />
+                    已复制
+                  </>
+                ) : (
+                  <>
+                    <Copy size={12} aria-hidden="true" />
+                    复制密钥
+                  </>
+                )}
+              </Button>
             </div>
-            <p className={styles.totpStep}>2. 输入验证器显示的 6 位验证码</p>
-            <Input
-              placeholder="000000"
-              value={totpCode}
-              onChange={(e) =>
-                setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-              }
-              maxLength={6}
-              className={styles.codeInput}
-            />
+
+            <div className={styles.otpBlock}>
+              <Typography.Text size="sm" weight="medium">
+                输入 6 位验证码
+              </Typography.Text>
+              <div className={styles.otpWrap}>
+                <Input.OTP
+                  maxLength={6}
+                  variant="separated"
+                  value={totpCode}
+                  onChange={setTotpCode}
+                  disabled={totpLoading}
+                  autoFocus
+                />
+              </div>
+            </div>
+
             <Button
               type="button"
               block
-              onClick={handleConfirmTOTP}
+              onClick={() => void handleConfirmTOTP()}
               disabled={totpCode.length !== 6 || totpLoading}
             >
               {totpLoading ? <Spinner size="sm" /> : null}

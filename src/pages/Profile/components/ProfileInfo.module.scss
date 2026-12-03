@@ -1,156 +1,157 @@
-@use '@/styles/variables' as *;
-
 .container {
-  max-width: 680px;
-  display: grid;
-  gap: 18px;
+  display: flex;
+  flex-direction: column;
 }
-.form {
-  margin: 0;
-}
-.profileCard,
-.contactCard {
-  overflow: hidden;
-  border: 1px solid rgba(31, 41, 55, 0.08);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 30px rgba(37, 45, 75, 0.045);
-}
-.profileCard {
-  padding: 24px;
-}
-.avatarPreview {
+
+// 顶部横向身份行：适中 68px 圆形头像 + 右侧两行等高信息（零多余空白）
+.profileHeader {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid $border-light;
-  .avatar {
-    flex: none;
-    background: $gradient-primary;
-    box-shadow: 0 8px 18px rgba($primary-color, 0.18);
-  }
-  div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  strong {
-    color: $text-primary;
-    font-size: $text-sm;
-  }
-  span {
-    color: $text-muted;
-    font-size: $text-xs;
-    line-height: 1.5;
-  }
+  gap: 20px;
+  padding: 24px 0;
 }
-.readonlyField {
+
+.profileAvatar {
+  width: 68px;
+  height: 68px;
+  flex: none;
+}
+
+.profileAvatarFallback {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.identityBody {
+  min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.fieldLabel {
-  color: $text-secondary;
-  font-size: $text-xs;
-  font-weight: $font-semibold;
-}
-.formActions {
+
+// 单行昵称与行内编辑（36px 等高切换，不跳动）
+.nameRow {
+  min-height: 36px;
   display: flex;
-  justify-content: flex-end;
-  padding-top: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.submitBtn {
-  min-width: 112px;
-  border-radius: 10px;
-  box-shadow: 0 6px 14px rgba($primary-color, 0.18);
+
+.displayName {
+  margin: 0;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.contactCard {
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 18px 20px;
-    border-bottom: 1px solid $border-light;
-    h3 {
-      margin: 0;
-      color: $text-primary;
-      font-size: $text-sm;
-    }
-    p {
-      margin: 4px 0 0;
-      color: $text-muted;
-      font-size: 10px;
-    }
-    > span {
-      padding: 4px 8px;
-      border-radius: $radius-full;
-      background: $gray-100;
-      color: $text-muted;
-      font-size: 9px;
-      font-weight: $font-semibold;
-    }
-  }
-  dl {
-    margin: 0;
-  }
-  dl > div {
-    min-height: 58px;
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    align-items: center;
-    gap: 18px;
-    padding: 12px 20px;
-    & + div {
-      border-top: 1px solid $border-light;
-    }
-  }
-  dt {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: $text-muted;
-    font-size: $text-xs;
-  }
-  dd {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 9px;
-    margin: 0;
-    overflow: hidden;
-    color: $text-secondary;
-    font-size: $text-sm;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+
+.nicknameInput {
+  flex: 1;
+  max-width: 280px;
 }
-.verified {
-  display: inline-flex;
+
+.nameActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.accountIdRow {
+  display: flex;
   align-items: center;
   gap: 4px;
-  flex: none;
-  color: $success-dark;
-  font-size: 10px;
+  flex-wrap: wrap;
 }
-@media (max-width: $breakpoint-sm) {
-  .profileCard {
-    padding: 18px;
+
+.accountIdCode {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  word-break: break-all;
+}
+
+.copyIconBtn {
+  color: var(--muted-foreground);
+
+  &:hover {
+    color: var(--foreground);
   }
-  .avatarPreview {
+}
+
+// 下方通栏联系方式清单
+.contactGroup {
+  gap: 0;
+  padding-top: 6px;
+}
+
+.contactItem {
+  padding-inline: 0;
+  padding-block: 16px;
+  border-radius: 0;
+}
+
+.itemMedia {
+  width: 36px;
+  height: 36px;
+  border-radius: calc(var(--radius) * 0.85);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.itemTitle {
+  flex-wrap: wrap;
+}
+
+.clickableTag {
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+
+  &:hover {
+    opacity: 0.82;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.monoValue {
+  font-family:
+    'SF Mono', 'Monaco', 'Menlo', 'Consolas', 'Liberation Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .profileHeader {
     align-items: flex-start;
+    gap: 14px;
+    padding: 20px 0;
   }
-  .submitBtn {
-    width: 100%;
+
+  .profileAvatar {
+    width: 56px;
+    height: 56px;
   }
-  .contactCard dl > div {
-    grid-template-columns: 1fr;
-    gap: 5px;
+
+  .profileAvatarFallback {
+    font-size: 20px;
   }
-  .contactCard dd {
-    justify-content: flex-start;
+
+  .nameRow {
+    flex-wrap: wrap;
+  }
+
+  .nicknameInput {
+    max-width: none;
+    font-size: 16px;
   }
 }

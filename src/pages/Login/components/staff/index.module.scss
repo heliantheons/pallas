@@ -1,11 +1,11 @@
-// Staff 登录组件样式（Warm Stone + Cobalt）
+// Staff 登录组件样式（Cool Neutral + Cobalt）
 $ink: #18181b;
-$ink-secondary: #5c5b57;
-$ink-muted: #8b8982;
-$border: #e6e4de;
-$border-strong: #d5d2c9;
+$ink-secondary: #525866;
+$ink-muted: #868e9c;
+$border: #e5e7eb;
+$border-strong: #d1d5db;
 $surface: #ffffff;
-$surface-subtle: #f5f4f0;
+$surface-subtle: #f3f4f6;
 $accent: #364fc7;
 $accent-hover: #2b41a8;
 $accent-soft: #eef2ff;
@@ -178,6 +178,13 @@ $danger-soft: #fef2f2;
   justify-content: center;
   padding: 20px 0 8px;
   text-align: center;
+}
+
+.initSpinner {
+  width: 26px;
+  height: 26px;
+  color: $accent;
+  margin-bottom: 12px;
 }
 
 .sendingSpinner {

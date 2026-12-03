@@ -1,45 +1,31 @@
-/**
- * 用户中心 Layout（挂载于 /u）
- *
- * 作为 /u 的父路由组件：
- * - 顶部用户卡片 + 登出按钮
- * - Tab 导航与 URL 同步
- * - <Outlet /> 渲染子路由
- */
-
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Avatar, Button, Spinner, toast } from '@heliannuuthus/ui';
 import {
-  User,
-  ShieldCheck,
-  Link2,
-  LogOut,
-  ChevronRight,
-  CheckCircle2,
-} from 'lucide-react';
+  Avatar,
+  Button,
+  DropdownMenu,
+  Layout,
+  Separator,
+  Spinner,
+  Typography,
+  toast,
+} from '@heliannuuthus/ui';
+import type { DropdownMenuEntry } from '@heliannuuthus/ui';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { getProfile } from '@/services/irisApi';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
+import { getAvatarInitial, getBrandLogoUrl } from '@/constants/logos';
 import { passkeyUserCache } from '@/utils/passkeyCache';
 import { showError } from '@/utils/error';
 import type { UserProfile } from '@/types';
-import Logo from '@/components/Logo';
 import styles from './UserLayout.module.scss';
 
-/** 子路由路径 → Tab key 映射 */
-const TAB_MAP: Record<string, string> = {
-  '/u': 'profile',
-  '/u/s': 'security',
-  '/u/c': 'linked',
-};
-
-/** Tab key → 子路由路径 */
-const TAB_ROUTE: Record<string, string> = {
-  profile: '/u',
-  security: '/u/s',
-  linked: '/u/c',
-};
+const ROUTES = [
+  { value: '/u', label: '基本资料' },
+  { value: '/u/s', label: '安全设置' },
+  { value: '/u/c', label: '关联账号' },
+] as const;
 
 const UserLayout = () => {
   const { auth, ready, authenticated, login, logout: authLogout } = useAuth();
@@ -48,47 +34,46 @@ const UserLayout = () => {
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [brandLogoFailed, setBrandLogoFailed] = useState(false);
 
-  const activeTab = TAB_MAP[location.pathname] ?? 'profile';
+  const currentRoute =
+    ROUTES.find((item) => item.value === location.pathname) ?? ROUTES[0];
 
-  // 认证检查：未登录则触发 OAuth 跳转
   useEffect(() => {
     if (!ready) return;
     if (!authenticated) {
-      login();
+      void login();
     }
   }, [ready, authenticated, login]);
+
+  const applyProfile = useCallback((data: UserProfile) => {
+    setProfile(data);
+    passkeyUserCache.stagePasskeyUserHint(IRIS_AUTH_CONFIG.domainId, {
+      uid: data.id,
+      nickname: data.nickname || '用户',
+      picture: data.picture,
+    });
+  }, []);
 
   const loadProfile = useCallback(async () => {
     if (!ready || !authenticated) return;
     try {
       const data = await getProfile(auth);
-      setProfile(data);
-      passkeyUserCache.stagePasskeyUserHint(IRIS_AUTH_CONFIG.domainId, {
-        uid: data.id,
-        nickname: data.nickname || '用户',
-        picture: data.picture,
-      });
+      applyProfile(data);
     } catch (error: unknown) {
       showError(error);
     } finally {
       setLoading(false);
     }
-  }, [ready, authenticated, auth]);
+  }, [ready, authenticated, auth, applyProfile]);
 
   useEffect(() => {
     let cancelled = false;
-
     if (!ready || !authenticated) return;
+
     void getProfile(auth)
       .then((data) => {
-        if (cancelled) return;
-        setProfile(data);
-        passkeyUserCache.stagePasskeyUserHint(IRIS_AUTH_CONFIG.domainId, {
-          uid: data.id,
-          nickname: data.nickname || '用户',
-          picture: data.picture,
-        });
+        if (!cancelled) applyProfile(data);
       })
       .catch((error: unknown) => {
         if (!cancelled) showError(error);
@@ -100,150 +85,197 @@ const UserLayout = () => {
     return () => {
       cancelled = true;
     };
-  }, [ready, authenticated, auth]);
+  }, [ready, authenticated, auth, applyProfile]);
 
-  const handleTabChange = (key: string) => {
-    const route = TAB_ROUTE[key];
-    if (route) {
-      navigate(route);
-    }
-  };
-
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     toast.success('已退出登录');
     await authLogout();
-  };
+  }, [authLogout]);
 
-  // 未初始化 / 未认证（等待跳转）
-  if (!ready || !authenticated) {
+  const displayName = profile?.nickname || '用户';
+
+  const userMenuItems = useMemo<DropdownMenuEntry[]>(
+    () => [
+      {
+        type: 'label',
+        label: (
+          <div className={styles.menuUserHeader}>
+            <Typography.Text size="sm" weight="semibold">
+              {displayName}
+            </Typography.Text>
+            {profile?.email ? (
+              <Typography.Text
+                size="sm"
+                tone="muted"
+                className={styles.menuUserSub}
+              >
+                {profile.email}
+              </Typography.Text>
+            ) : profile?.id ? (
+              <Typography.Text
+                size="sm"
+                tone="muted"
+                className={styles.menuUserSub}
+              >
+                {profile.id}
+              </Typography.Text>
+            ) : null}
+          </div>
+        ),
+      },
+      { type: 'separator' },
+      ...ROUTES.map((item) => ({
+        label: item.label,
+        onSelect: () => {
+          if (location.pathname !== item.value) {
+            navigate(item.value);
+          }
+        },
+      })),
+      { type: 'separator' },
+      {
+        label: '退出登录',
+        icon: <LogOut size={14} aria-hidden="true" />,
+        destructive: true,
+        onSelect: () => {
+          void handleLogout();
+        },
+      },
+    ],
+    [displayName, profile, location.pathname, navigate, handleLogout]
+  );
+
+  if (!ready || !authenticated || loading) {
     return (
       <div className={styles.loading}>
         <Spinner size="lg" />
+        <Typography.Text size="sm" tone="muted">
+          正在加载账户信息...
+        </Typography.Text>
       </div>
     );
   }
 
-  if (loading) {
-    return (
-      <div className={styles.loading}>
-        <Spinner size="lg" />
-      </div>
-    );
-  }
-
-  const navigationItems = [
-    {
-      key: 'profile',
-      title: '个人信息',
-      description: '头像与基本资料',
-      icon: <User size={16} aria-hidden="true" />,
-    },
-    {
-      key: 'security',
-      title: '安全设置',
-      description: '多重验证与安全密钥',
-      icon: <ShieldCheck size={16} aria-hidden="true" />,
-    },
-    {
-      key: 'linked',
-      title: '关联账号',
-      description: '第三方登录身份',
-      icon: <Link2 size={16} aria-hidden="true" />,
-    },
-  ];
+  const candidateLogoUrl = getBrandLogoUrl('iris') || '/pallas.svg';
+  const irisLogoUrl = brandLogoFailed ? '/pallas.svg' : candidateLogoUrl;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.ambient} aria-hidden="true" />
-      <header className={styles.topbar}>
-        <div className={styles.brand}>
-          <Logo size="sm" showText animated={false} />
-          <span>账户中心</span>
-        </div>
-        <span className={styles.secureLabel}>
-          <CheckCircle2 size={14} aria-hidden="true" /> 安全连接
-        </span>
-      </header>
-
-      <div className={styles.content}>
-        <aside className={styles.sidebar}>
-          {profile && (
-            <div className={styles.userHeader}>
-              <div className={styles.avatarSection} aria-hidden="true">
-                <Avatar
-                  alt={profile.nickname || '用户'}
-                  src={profile.picture}
-                  fallback={<User size={28} aria-hidden="true" />}
-                  style={{ width: 72, height: 72 }}
-                  className={styles.avatar}
-                />
-                <span className={styles.onlineDot} />
-              </div>
-              <div className={styles.userInfo}>
-                <span>当前账户</span>
-                <h1 className={styles.nickname}>
-                  {profile.nickname || '用户'}
-                </h1>
-                <p className={styles.userId} title={profile.id}>
-                  {profile.id}
-                </p>
-              </div>
-            </div>
-          )}
-
-          <nav className={styles.navigation} aria-label="账户设置">
-            {navigationItems.map((item) => (
-              <button
-                type="button"
-                key={item.key}
-                className={
-                  activeTab === item.key ? styles.activeNavItem : styles.navItem
+    <Layout className={styles.page}>
+      <div className={styles.headerSticky}>
+        <Layout.Header className={styles.topbar}>
+          <div className={styles.brand}>
+            <img
+              src={irisLogoUrl}
+              alt="Iris"
+              width={32}
+              height={32}
+              className={styles.brandLogo}
+              onError={() => {
+                if (!brandLogoFailed && irisLogoUrl !== '/pallas.svg') {
+                  setBrandLogoFailed(true);
                 }
-                onClick={() => handleTabChange(item.key)}
-                aria-current={activeTab === item.key ? 'page' : undefined}
+              }}
+            />
+            <Typography.Text size="sm" weight="semibold">
+              Iris
+            </Typography.Text>
+            <Typography.Text
+              size="sm"
+              tone="muted"
+              className={styles.brandSep}
+              aria-hidden="true"
+            >
+              /
+            </Typography.Text>
+            <Typography.Text size="sm" tone="muted">
+              个人中心
+            </Typography.Text>
+          </div>
+
+          <DropdownMenu
+            align="end"
+            side="bottom"
+            items={userMenuItems}
+            classes={{ content: styles.userMenuContent }}
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className={styles.userTrigger}
               >
-                <span className={styles.navIcon}>{item.icon}</span>
-                <span className={styles.navCopy}>
-                  <strong>{item.title}</strong>
-                  <small>{item.description}</small>
-                </span>
-                <ChevronRight
+                <Avatar
+                  shape="circle"
+                  size="default"
+                  src={profile?.picture}
+                  alt={displayName}
+                  fallback={{
+                    children: getAvatarInitial(profile?.nickname),
+                  }}
+                />
+                <span className={styles.userName}>{displayName}</span>
+                <ChevronDown
                   size={14}
-                  className={styles.navArrow}
+                  className={styles.userChevron}
                   aria-hidden="true"
                 />
-              </button>
-            ))}
-          </nav>
-
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={handleLogout}
-            className={styles.logoutBtn}
-          >
-            <LogOut size={16} aria-hidden="true" />
-            退出登录
-          </Button>
-        </aside>
-
-        <main className={styles.workspace}>
-          <header className={styles.pageHeading}>
-            <span>ACCOUNT / {activeTab.toUpperCase()}</span>
-            <h2>
-              {navigationItems.find((item) => item.key === activeTab)?.title}
-            </h2>
-            <p>
-              {
-                navigationItems.find((item) => item.key === activeTab)
-                  ?.description
-              }
-            </p>
-          </header>
-          <Outlet context={{ profile, reloadProfile: loadProfile }} />
-        </main>
+              </Button>
+            }
+          />
+        </Layout.Header>
       </div>
-    </div>
+
+      <Layout className={styles.body}>
+        <Layout.Sidebar
+          width={{ expanded: 212 }}
+          className={styles.sidebar}
+          aria-label="账户菜单"
+        >
+          <Typography.Text
+            size="sm"
+            tone="muted"
+            weight="medium"
+            className={styles.sidebarHeading}
+          >
+            账户管理
+          </Typography.Text>
+          <nav className={styles.nav}>
+            {ROUTES.map((item) => {
+              const isActive = currentRoute.value === item.value;
+              return (
+                <Button
+                  key={item.value}
+                  type="button"
+                  variant={isActive ? 'secondary' : 'ghost'}
+                  block
+                  aria-current={isActive ? 'page' : undefined}
+                  className={
+                    isActive
+                      ? `${styles.navItem} ${styles.navItemActive}`
+                      : styles.navItem
+                  }
+                  onClick={() => {
+                    if (!isActive) {
+                      navigate(item.value);
+                    }
+                  }}
+                >
+                  {item.label}
+                </Button>
+              );
+            })}
+          </nav>
+        </Layout.Sidebar>
+
+        <Layout.Content className={styles.main}>
+          <Typography.Title level={4} className={styles.pageTitle}>
+            {currentRoute.label}
+          </Typography.Title>
+          <Separator className={styles.titleSeparator} />
+          <Outlet context={{ profile, reloadProfile: loadProfile }} />
+        </Layout.Content>
+      </Layout>
+    </Layout>
   );
 };
 
