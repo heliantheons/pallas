@@ -186,6 +186,7 @@ const AudienceBridge = ({
                     side="top"
                     sideOffset={8}
                     content={tooltipContent}
+                    classNames={{ content: styles.tooltipContent }}
                     trigger={
                       <button
                         type="button"

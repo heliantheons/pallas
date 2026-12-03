@@ -7,9 +7,9 @@ $ink-muted: #8b8982;
 
 .iconButton {
   position: relative;
-  width: 48px;
+  width: 54px;
   height: 44px;
-  min-width: 48px;
+  min-width: 54px;
   padding: 0;
   border-radius: 12px;
   border: 1px solid $border;
@@ -76,4 +76,8 @@ $ink-muted: #8b8982;
 .menuItem {
   font-size: 13.5px;
   color: $ink;
+}
+
+.tooltipContent {
+  border-radius: 8px;
 }

@@ -182,6 +182,7 @@ const IDPButton = ({
         side="top"
         sideOffset={6}
         content={displayName}
+        classNames={{ content: styles.tooltipContent }}
         trigger={
           <Button
             type="button"

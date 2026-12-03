@@ -182,6 +182,7 @@ const PasswordVerify = ({
             placeholder="输入密码"
             disabled={isLoading}
             autoComplete="current-password"
+            className={styles.inputField}
           />
         </Form.Field>
 

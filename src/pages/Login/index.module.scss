@@ -35,7 +35,7 @@ $accent-hover: #2b41a8;
   max-width: 424px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .card {
@@ -46,7 +46,7 @@ $accent-hover: #2b41a8;
   box-shadow:
     0 1px 2px rgba(24, 24, 27, 0.03),
     0 20px 48px -24px rgba(24, 24, 27, 0.14);
-  padding: 32px 30px 28px;
+  padding: 48px 32px 42px;
   display: flex;
   flex-direction: column;
   animation: cardEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1);
@@ -72,7 +72,7 @@ $accent-hover: #2b41a8;
 // ========================================
 
 .header {
-  margin-bottom: 24px;
+  margin-bottom: 36px;
   text-align: center;
 }
 
@@ -80,8 +80,8 @@ $accent-hover: #2b41a8;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
 .appTile {
@@ -201,6 +201,10 @@ $accent-hover: #2b41a8;
   line-height: 1;
 }
 
+.tooltipContent {
+  border-radius: 8px;
+  padding: 8px 12px;
+}
 .tooltipBody {
   display: flex;
   flex-direction: column;
@@ -297,7 +301,7 @@ $accent-hover: #2b41a8;
 }
 
 .subtitle {
-  margin: 5px 0 0;
+  margin: 6px 0 0;
   color: $ink-secondary;
   font-size: 13px;
   line-height: 1.5;
@@ -322,7 +326,7 @@ $accent-hover: #2b41a8;
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 // ========================================
@@ -332,7 +336,7 @@ $accent-hover: #2b41a8;
 .divider {
   display: flex;
   align-items: center;
-  margin: 20px 0 18px;
+  margin: 30px 0 20px;
 
   &::before,
   &::after {
