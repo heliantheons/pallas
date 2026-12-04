@@ -39,6 +39,7 @@ interface VerifyRouteState {
   channelType?: ChannelType;
   channel?: string;
   returnTo?: string;
+  title?: string;
 }
 
 interface CaptchaConfig {
@@ -71,6 +72,7 @@ const VerifyPage = () => {
   const returnTo = sanitizeReturnTo(
     state.returnTo || searchParams.get('return_to')
   );
+  const pageTitle = state.title || '安全验证';
 
   const [viewState, setViewState] = useState<ViewState>(() =>
     channel ? 'init' : 'invalid'
@@ -116,7 +118,10 @@ const VerifyPage = () => {
         setChallenge({
           challenge_id: response.challenge_id,
           type: channelType,
-          hint: `验证码已发送至 ${channel}`,
+          hint:
+            channelType === 'totp'
+              ? '请输入身份验证器中的 6 位动态口令'
+              : `验证码已发送至 ${channel}`,
           retry_after: response.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: channel,
         });
@@ -230,6 +235,7 @@ const VerifyPage = () => {
           replace: true,
           state: {
             verified: true,
+            type: challengeType,
             challengeToken: verifyResponse.challenge_token,
             channelType,
             channel,
@@ -269,7 +275,15 @@ const VerifyPage = () => {
         setIsLoading(false);
       }
     },
-    [challenge, channelType, channel, navigate, returnTo, handleResend]
+    [
+      challenge,
+      challengeType,
+      channelType,
+      channel,
+      navigate,
+      returnTo,
+      handleResend,
+    ]
   );
 
   const candidateLogoUrl = getBrandLogoUrl('iris') || '/pallas.svg';
@@ -292,7 +306,7 @@ const VerifyPage = () => {
             }}
           />
           <Typography.Text size="sm" weight="semibold">
-            安全验证
+            {pageTitle}
           </Typography.Text>
         </div>
 
@@ -333,7 +347,9 @@ const VerifyPage = () => {
               sending={isSending}
               onContinue={(code) => void handleContinue(code)}
               onCancel={handleBack}
-              onResend={() => void handleResend()}
+              onResend={
+                channelType === 'totp' ? undefined : () => void handleResend()
+              }
             />
           )}
         </div>
