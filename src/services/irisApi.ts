@@ -19,6 +19,7 @@ import type {
   UpdateMFARequest,
   DeleteMFARequest,
   Identity,
+  ResetPasswordRequest,
 } from '@/types';
 
 const AUDIENCE = IRIS_AUTH_CONFIG.audience;
@@ -80,6 +81,18 @@ export async function updateProfile(
   data: UpdateProfileRequest
 ): Promise<UserProfile> {
   return request<UserProfile>(auth, 'PATCH', '/profile', data);
+}
+
+export async function resetOwnPassword(
+  auth: WebAuth,
+  data: ResetPasswordRequest
+): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>(
+    auth,
+    'POST',
+    '/profile/password/reset',
+    data
+  );
 }
 
 // ==================== MFA ====================

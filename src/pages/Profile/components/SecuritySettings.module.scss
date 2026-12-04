@@ -121,3 +121,68 @@
   display: flex;
   justify-content: center;
 }
+
+// 重置密码弹窗与验证方式选择
+.passwordDialog {
+  max-width: 420px;
+}
+
+.verifyMethodList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.verifyMethodBtn {
+  height: auto;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.verifyMethodMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.passwordFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.passwordToggle {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted-foreground);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--foreground);
+  }
+}
+
+.passwordError {
+  color: var(--destructive);
+}
+
+.passwordActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}

@@ -9,11 +9,12 @@ import LoginPage from './pages/Login/index.tsx';
 import BindingPage from './pages/Binding/index.tsx';
 import TermsPage from './pages/Terms/index.tsx';
 import PrivacyPage from './pages/Privacy/index.tsx';
+import VerifyPage from './pages/Verify/index.tsx';
+import ResetPasswordPage from './pages/ResetPassword/index.tsx';
 
 // Iris 用户中心页面（OAuth Bearer Token 认证，挂载在 /u 子路径）
 import UserLayout from './layouts/UserLayout.tsx';
 import AuthCallbackPage from './pages/AuthCallback/index.tsx';
-import VerifyPage from './pages/Verify/index.tsx';
 import IrisProfileInfo from './pages/Profile/components/IrisProfileInfo.tsx';
 import IrisSecuritySettings from './pages/Profile/components/IrisSecuritySettings.tsx';
 import IrisLinkedAccounts from './pages/Profile/components/IrisLinkedAccounts.tsx';
@@ -37,13 +38,14 @@ function App() {
         <Route path="/authorize" element={<AuthorizePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/binding" element={<BindingPage />} />
+        <Route path="/verify" element={<VerifyPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
 
         {/* Iris 用户中心路由（与 Aegis 同源） */}
         <Route element={<IrisAuthBoundary />}>
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
-          <Route path="/verify" element={<VerifyPage />} />
           <Route path="/u" element={<UserLayout />}>
             <Route index element={<IrisProfileInfo />} />
             <Route path="s" element={<IrisSecuritySettings />} />

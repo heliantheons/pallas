@@ -14,6 +14,7 @@ import type {
   AuthContext,
   IdentifyResponse,
   ConfirmIdentifyRequest,
+  ResetPasswordRequest,
 } from '@/types';
 
 const api = axios.create({
@@ -142,6 +143,19 @@ export const initiateIDP = async (
 ): Promise<IDPInitiateResponse | RedirectAction> => {
   const response = await api.post<IDPInitiateResponse | RedirectAction>(
     '/idps',
+    data
+  );
+  return response.data;
+};
+
+/**
+ * 未登录场景下通过 ChallengeToken 重置密码
+ */
+export const resetPassword = async (
+  data: ResetPasswordRequest
+): Promise<{ success: boolean }> => {
+  const response = await api.post<{ success: boolean }>(
+    '/password/reset',
     data
   );
   return response.data;

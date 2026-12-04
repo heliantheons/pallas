@@ -369,6 +369,8 @@ export interface UserProfile {
   email_verified: boolean;
   /** 手机号 */
   phone?: string;
+  /** 是否已设置登录密码 */
+  has_password: boolean;
 }
 
 /**
@@ -496,6 +498,16 @@ export interface UpdateProfileRequest {
   phone?: string;
   old_password?: string;
   password?: string;
+}
+
+/**
+ * 通过 ChallengeToken 重置密码请求
+ */
+export interface ResetPasswordRequest {
+  /** Challenge 验证完成后签发的凭证 */
+  challenge_token: string;
+  /** 新密码 */
+  password: string;
 }
 
 // ==================== 账户关联 ====================

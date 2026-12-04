@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
 import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import type {
@@ -44,6 +45,7 @@ const PasswordVerify = ({
   onChallenge,
   onError,
 }: PasswordVerifyProps) => {
+  const navigate = useNavigate();
   const form = Form.useForm<{ password: string }>({
     defaultValues: { password: '' },
   });
@@ -207,6 +209,22 @@ const PasswordVerify = ({
           登录
         </Button>
       </Form>
+
+      <div className={styles.forgotRow}>
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className={styles.forgotButton}
+          onClick={() =>
+            navigate('/reset-password', {
+              state: { email, returnTo: '/login' },
+            })
+          }
+        >
+          忘记密码？
+        </Button>
+      </div>
     </div>
   );
 };
