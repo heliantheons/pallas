@@ -72,10 +72,9 @@ const ChallengeVerify = ({
     }
   };
 
-  const maskedEmail = challenge.principal
-    ? maskEmail(challenge.principal)
-    : null;
-
+  const isTotp = challenge.type === 'totp';
+  const maskedEmail =
+    !isTotp && challenge.principal ? maskEmail(challenge.principal) : null;
   if (isExpired) {
     return (
       <div className={styles.container}>
@@ -137,12 +136,20 @@ const ChallengeVerify = ({
 
       <div className={styles.content}>
         <div className={styles.titleRow}>
-          <h3 className={styles.title}>输入验证码</h3>
+          <h3 className={styles.title}>
+            {isTotp ? '输入动态口令' : '输入验证码'}
+          </h3>
         </div>
 
         <div className={styles.hintRow}>
-          {maskedEmail && (
-            <span className={styles.hint}>已发送至 {maskedEmail}</span>
+          {isTotp ? (
+            <span className={styles.hint}>
+              {challenge.hint || '请输入身份验证器中的 6 位动态口令'}
+            </span>
+          ) : (
+            maskedEmail && (
+              <span className={styles.hint}>已发送至 {maskedEmail}</span>
+            )
           )}
           {sending ? (
             <span className={styles.sendingHint}>发送中...</span>
