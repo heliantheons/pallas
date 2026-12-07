@@ -26,7 +26,7 @@ import {
 const api = axios.create({
   baseURL: '/api',
   timeout: 10000,
-  withCredentials: true, // 携带 aegis-session Cookie
+  withCredentials: true, // 携带 auth-session Cookie
   validateStatus: (status) => (status >= 200 && status < 300) || status === 300,
 });
 
