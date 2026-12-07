@@ -21,6 +21,7 @@
     "@heliannuuthus/ui": "https://github.com/heliannuuthus/ui/releases/download/v0.2.1/heliannuuthus-ui-0.2.1.tgz",
     "@heliantheons/aegis-ts": "^2.0.0",
     "@marsidev/react-turnstile": "^1.4.2",
+    "@serenity-kit/opaque": "1.1.0",
     "ahooks": "^3.9.7",
     "axios": "^1.18.1",
     "clsx": "^2.1.1",
@@ -33,8 +34,8 @@
     "zustand": "^5.0.10"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.0",
     "@eslint/js": "^9.39.2",
+    "@tailwindcss/vite": "^4.1.0",
     "@types/js-cookie": "^3.0.6",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",

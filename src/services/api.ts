@@ -14,8 +14,14 @@ import type {
   AuthContext,
   IdentifyResponse,
   ConfirmIdentifyRequest,
-  ResetPasswordRequest,
+  BeginPasswordResetRequest,
+  BeginPasswordResetResponse,
+  FinishPasswordResetRequest,
 } from '@/types';
+import {
+  startPasswordRegistration,
+  finishPasswordRegistration,
+} from '@/utils/opaque';
 
 const api = axios.create({
   baseURL: '/api',
@@ -149,16 +155,65 @@ export const initiateIDP = async (
 };
 
 /**
- * 未登录场景下通过 ChallengeToken 重置密码
+ * OPAQUE 设置/重置密码第一步（POST /api/password）
+ * 凭证通过 X-Challenge-Token 请求头传递；已登录态附带 Authorization: Bearer 校验主体归属。
  */
-export const resetPassword = async (
-  data: ResetPasswordRequest
+export const beginPasswordReset = async (
+  challengeToken: string,
+  data: BeginPasswordResetRequest,
+  bearerToken?: string
+): Promise<BeginPasswordResetResponse> => {
+  const headers: Record<string, string> = {
+    'X-Challenge-Token': challengeToken,
+  };
+  if (bearerToken) {
+    headers.Authorization = `Bearer ${bearerToken}`;
+  }
+  const response = await api.post<BeginPasswordResetResponse>(
+    '/password',
+    data,
+    { headers }
+  );
+  return response.data;
+};
+
+/**
+ * OPAQUE 设置/重置密码第二步（POST /api/password/:uid）
+ */
+export const finishPasswordReset = async (
+  uid: string,
+  data: FinishPasswordResetRequest
 ): Promise<{ success: boolean }> => {
   const response = await api.post<{ success: boolean }>(
-    '/password/reset',
+    `/password/${encodeURIComponent(uid)}`,
     data
   );
   return response.data;
+};
+
+/**
+ * 执行完整的两步 OPAQUE 无明文密码设置/重置（明文密码永不离开浏览器）
+ */
+export const setPasswordWithOPAQUE = async (
+  challengeToken: string,
+  newPassword: string,
+  bearerToken?: string
+): Promise<{ success: boolean }> => {
+  const { clientRegistrationState, registrationRequest } =
+    await startPasswordRegistration(newPassword);
+  const { uid, registration_response } = await beginPasswordReset(
+    challengeToken,
+    { registration_request: registrationRequest },
+    bearerToken
+  );
+  const { registrationRecord } = await finishPasswordRegistration({
+    password: newPassword,
+    registrationResponse: registration_response,
+    clientRegistrationState,
+  });
+  return finishPasswordReset(uid, {
+    registration_record: registrationRecord,
+  });
 };
 
 // ==================== 账户关联（Account Linking）API ====================

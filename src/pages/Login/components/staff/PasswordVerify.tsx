@@ -8,7 +8,8 @@ import type {
   RedirectAction,
   Connection,
 } from '@/types';
-import { login, isRedirectAction } from '@/services/api';
+import { initiateIDP, login, isRedirectAction } from '@/services/api';
+import { startPasswordLogin, finishPasswordLogin } from '@/utils/opaque';
 import { isRateLimitError, getRateLimitData, showError } from '@/utils/error';
 import CaptchaStep from '@/components/CaptchaStep';
 import styles from './index.module.scss';
@@ -68,11 +69,37 @@ const PasswordVerify = ({
 
   const performLogin = useCallback(
     async (password: string) => {
+      const { clientLoginState, ke1 } = await startPasswordLogin(password);
+      const initResponse = await initiateIDP({
+        connection: 'staff',
+        strategy: 'password',
+        principal: email,
+        ke1,
+      });
+
+      if (isRedirectAction(initResponse)) {
+        onRedirectAction(initResponse);
+        return;
+      }
+
+      const uid = initResponse.uid;
+      const ke2 = (initResponse.options as { ke2?: string } | undefined)?.ke2;
+      if (!uid || !ke2) {
+        throw new Error('密码认证初始化失败，请重试');
+      }
+
+      const finished = await finishPasswordLogin({
+        password,
+        clientLoginState,
+        ke2,
+      });
+
       const response = await login({
         connection: 'staff',
         strategy: 'password',
         principal: email,
-        proof: password,
+        uid,
+        proof: finished?.ke3 ?? '',
       });
 
       if (isRedirectAction(response)) {
