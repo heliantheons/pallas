@@ -73,8 +73,10 @@ const PasswordVerify = ({
       const initResponse = await initiateIDP({
         connection: 'staff',
         strategy: 'password',
-        principal: email,
-        ke1,
+        params: {
+          principal: email,
+          ke1,
+        },
       });
 
       if (isRedirectAction(initResponse)) {

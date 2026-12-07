@@ -200,10 +200,8 @@ export interface IDPInitiateRequest {
   connection: string;
   /** 登录策略（可选） */
   strategy?: string;
-  /** 身份主体（OPAQUE 密码登录时传邮箱/用户名/手机号） */
-  principal?: string;
-  /** Base64URL 编码的 OPAQUE KE1 消息 */
-  ke1?: string;
+  /** 各 IDP 协议专属初始化参数（如 OPAQUE 登录传 { principal, ke1 }） */
+  params?: Record<string, unknown>;
 }
 
 /**
