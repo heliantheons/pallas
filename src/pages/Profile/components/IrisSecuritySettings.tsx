@@ -358,10 +358,7 @@ const IrisSecuritySettings = () => {
     setPasswordError(null);
     try {
       setResetPasswordLoading(true);
-      await resetOwnPassword(auth, {
-        challenge_token: resetChallengeToken,
-        password: newPassword,
-      });
+      await resetOwnPassword(auth, resetChallengeToken, newPassword);
       toast.success(hasPassword ? '密码已重置' : '密码已设置');
       closeResetPasswordModal();
       await reloadProfile();
@@ -798,7 +795,7 @@ const IrisSecuritySettings = () => {
             </Typography.Text>
           ) : (
             <Typography.Text size="sm" tone="muted">
-              密码长度至少 8 位，且不超过 72 字节
+              密码长度至少 8 位，明文密码不会上传至服务器
             </Typography.Text>
           )}
 

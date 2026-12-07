@@ -19,8 +19,8 @@ import type {
   UpdateMFARequest,
   DeleteMFARequest,
   Identity,
-  ResetPasswordRequest,
 } from '@/types';
+import { setPasswordWithOPAQUE } from '@/services/api';
 
 const AUDIENCE = IRIS_AUTH_CONFIG.audience;
 
@@ -85,14 +85,14 @@ export async function updateProfile(
 
 export async function resetOwnPassword(
   auth: WebAuth,
-  data: ResetPasswordRequest
+  challengeToken: string,
+  newPassword: string
 ): Promise<{ success: boolean }> {
-  return request<{ success: boolean }>(
-    auth,
-    'POST',
-    '/profile/password/reset',
-    data
-  );
+  const token = await auth.getAccessToken(AUDIENCE);
+  if (!token) {
+    throw new Error('未认证：无法获取 iris access token');
+  }
+  return setPasswordWithOPAQUE(challengeToken, newPassword, token);
 }
 
 // ==================== MFA ====================

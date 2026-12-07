@@ -6,7 +6,7 @@ import type { AuthError, ChallengeResponse } from '@/types';
 import {
   initiateChallenge,
   continueChallenge,
-  resetPassword,
+  setPasswordWithOPAQUE,
 } from '@/services/api';
 import { CHALLENGE_AUDIENCE, IRIS_AUTH_CONFIG } from '@/config/env';
 import {
@@ -278,10 +278,7 @@ const ResetPasswordPage = () => {
     setPasswordError(null);
     setIsLoading(true);
     try {
-      await resetPassword({
-        challenge_token: challengeToken,
-        password: newPassword,
-      });
+      await setPasswordWithOPAQUE(challengeToken, newPassword);
       setChallengeToken('');
       setNewPassword('');
       setConfirmPassword('');
@@ -501,7 +498,7 @@ const ResetPasswordPage = () => {
                   </Typography.Text>
                 ) : (
                   <Typography.Text size="sm" tone="muted">
-                    密码长度至少 8 位，且不超过 72 字节
+                    密码长度至少 8 位，明文密码不会上传至服务器
                   </Typography.Text>
                 )}
 
