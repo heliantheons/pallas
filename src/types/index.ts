@@ -190,6 +190,8 @@ export interface VerifyChallengeResponse {
   challenge_token?: string;
   /** 前置未完成时引导渲染 */
   required?: ChallengeRequired;
+  /** 下次可重发的冷却时间（秒） */
+  retry_after?: number;
 }
 
 /**

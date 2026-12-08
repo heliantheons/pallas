@@ -68,6 +68,7 @@ const EmailOTPVerify = ({
       return;
     }
 
+    setViewState('init');
     setIsLoading(true);
     try {
       const challengeResponse = await initiateChallenge({
@@ -131,53 +132,45 @@ const EmailOTPVerify = ({
     }
   }, [initiateOTP]);
 
-  const [isSending, setIsSending] = useState(false);
-
   const handleCaptchaSuccess = useCallback(
     async (token: string) => {
       if (!captchaConfig) return;
 
-      setEmailOTPChallenge({
-        challenge_id: captchaConfig.challengeId,
-        type: 'email-code',
-        hint: `验证码发送中...`,
-        retry_after: DEFAULT_RETRY_AFTER,
-        connection: 'staff',
-        principal: email,
-      });
-      setViewState('code_input');
-      setIsSending(true);
-
       try {
-        await continueChallenge(captchaConfig.challengeId, {
+        const resp = await continueChallenge(captchaConfig.challengeId, {
           type: 'captcha',
           strategy: captchaConfig.strategy,
           proof: token,
         });
 
-        setEmailOTPChallenge((prev) =>
-          prev
-            ? {
-                ...prev,
-                hint: `验证码已发送到 ${email}`,
-              }
-            : prev
-        );
+        setEmailOTPChallenge({
+          challenge_id: captchaConfig.challengeId,
+          type: 'email-code',
+          hint: `验证码已发送到 ${email}`,
+          retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
+          connection: 'staff',
+          principal: email,
+        });
+        setViewState('code_input');
         toast.success('验证码已发送');
       } catch (error) {
         if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
           toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
-          setEmailOTPChallenge((prev) =>
-            prev ? { ...prev, retry_after: retryAfter } : prev
-          );
-        } else {
-          showError(error);
-          setViewState('captcha');
+          setEmailOTPChallenge({
+            challenge_id: info?.challengeId ?? captchaConfig.challengeId,
+            type: 'email-code',
+            hint: `验证码发送过于频繁，请 ${retryAfter} 秒后重试`,
+            retry_after: retryAfter,
+            connection: 'staff',
+            principal: email,
+          });
+          setViewState('code_input');
+          return;
         }
-      } finally {
-        setIsSending(false);
+        showError(error);
+        throw error;
       }
     },
     [captchaConfig, email]
@@ -350,8 +343,10 @@ const EmailOTPVerify = ({
   if (viewState === 'captcha' && captchaConfig) {
     return (
       <CaptchaStep
+        key={captchaConfig.challengeId}
         siteKey={captchaConfig.siteKey}
         onSuccess={handleCaptchaSuccess}
+        onRetry={() => void initiateOTP()}
         onCancel={onBack}
       />
     );
@@ -362,7 +357,6 @@ const EmailOTPVerify = ({
       <ChallengeVerify
         challenge={emailOTPChallenge}
         loading={isLoading}
-        sending={isSending}
         onContinue={handleCodeVerify}
         onCancel={onBack}
         onResend={handleResend}
