@@ -6,7 +6,7 @@
  */
 
 const OPAQUE_SERVER_IDENTITY = 'aegis';
-const OPAQUE_KEY_STRETCHING = 'rfc-recommended' as const;
+const OPAQUE_KEY_STRETCHING = 'memory-constrained' as const;
 
 type OpaqueModule = typeof import('@serenity-kit/opaque');
 
@@ -38,7 +38,8 @@ export async function startPasswordRegistration(
 }
 
 /**
- * OPAQUE 注册/重置密码第二步：去盲 + 本地 Argon2id + 封装加密信封生成 RegistrationRecord
+ * 去盲 + Argon2id（64 MiB、t=3、p=4）生成带认证标签的 Envelope 与 RegistrationRecord。
+ * 固定套件参数必须与登录一致；调整参数后旧记录需要重新注册。
  */
 export async function finishPasswordRegistration(params: {
   password: string;
