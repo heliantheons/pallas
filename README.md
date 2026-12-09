@@ -14,4 +14,12 @@ Pallas is the human-facing authentication UI for Aegis: login, OAuth consent, ca
 
 开发环境的 Vite `/api` 代理兼容内部 XHR 与 OAuth 回调请求。生产容器提供 SPA 静态页面，前置网关在 SPA fallback 前把 `/api/`（包括 discovery、authorize、token、JWKS 和 profile）与上游 OAuth callback 路由到 Aegis；`/authorize`、`/login`、`/binding`、`/u` 及 `/auth/callback` 由 Pallas 在同一 Aegis 域名下提供。
 
+密码注册和登录统一采用 `@serenity-kit/opaque` 的 `memory-constrained` Argon2id 参数（64 MiB、t=3、p=4），不再采用接近 2 GiB 的 `rfc-recommended` 配置。注册与登录参数必须一致，原参数生成的密码记录需重新设置；OPAQUE Server Identity 固定为 `aegis`。
+
+跨语言回归（测试内存状态，不使用部署密钥）：
+
+```bash
+node --experimental-strip-types scripts/test-opaque-interop.ts /path/to/aegis
+```
+
 运行 `pnpm install --frozen-lockfile` 后执行 `pnpm type-check`、`pnpm lint`、`pnpm build`；部署时与 Aegis 的 OIDC 端点和 `@heliantheons/aegis-ts@^2.0.0` 协调上线。
