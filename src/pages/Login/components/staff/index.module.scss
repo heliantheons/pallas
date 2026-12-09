@@ -113,6 +113,23 @@ $danger-soft: #fef2f2;
   }
 }
 
+.forgotRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.forgotButton {
+  height: auto;
+  padding: 0;
+  font-size: 13px;
+  color: $ink-secondary;
+
+  &:hover:not(:disabled) {
+    color: $ink;
+  }
+}
+
 .userInfo {
   display: flex;
   align-items: center;

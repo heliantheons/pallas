@@ -14,18 +14,24 @@ import {
 import {
   Copy,
   Check,
+  Eye,
+  EyeOff,
   Fingerprint,
   KeyRound,
+  Lock,
+  Mail,
   Plus,
   ShieldCheck,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuth } from '@/providers/AuthProvider';
 import {
   getMFAStatus,
   setupMFA,
   completeMFA,
   deleteMFA,
+  resetOwnPassword,
 } from '@/services/irisApi';
 import {
   convertAttestationResponse,
@@ -33,12 +39,14 @@ import {
 } from '@/pages/Login/components/WebAuthn';
 import { passkeyUserCache } from '@/utils/passkeyCache';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
-import { showError } from '@/utils/error';
+import { isChallengeExpiredError, showError } from '@/utils/error';
+import { validateNewPassword } from '@/utils/password';
 import type {
   MFAStatusResponse,
   CredentialSummary,
   SetupTOTPResponse,
   SetupWebAuthnBeginResponse,
+  UserProfile,
 } from '@/types';
 import styles from './SecuritySettings.module.scss';
 
@@ -61,8 +69,22 @@ const formatDateTime = (iso?: string): string => {
   });
 };
 
+interface UserLayoutContext {
+  profile: UserProfile | null;
+  reloadProfile: () => Promise<void> | void;
+}
+
+interface VerifyReturnState {
+  verified?: boolean;
+  type?: string;
+  challengeToken?: string;
+}
 const IrisSecuritySettings = () => {
   const { auth } = useAuth();
+  const { profile, reloadProfile } = useOutletContext<UserLayoutContext>();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [loading, setLoading] = useState(true);
   const [mfaStatus, setMfaStatus] = useState<MFAStatusResponse | null>(null);
 
@@ -73,6 +95,45 @@ const IrisSecuritySettings = () => {
   const [copiedSecret, setCopiedSecret] = useState(false);
 
   const [webauthnLoading, setWebauthnLoading] = useState(false);
+
+  const initialResetToken = (() => {
+    const state = location.state as VerifyReturnState | null;
+    if (
+      state?.verified &&
+      state.type === 'reset_password' &&
+      state.challengeToken
+    ) {
+      return state.challengeToken;
+    }
+    return '';
+  })();
+
+  const [verifyMethodModalVisible, setVerifyMethodModalVisible] =
+    useState(false);
+  const [resetPasswordModalVisible, setResetPasswordModalVisible] = useState(
+    () => Boolean(initialResetToken)
+  );
+  const [resetChallengeToken, setResetChallengeToken] =
+    useState(initialResetToken);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [resetPasswordLoading, setResetPasswordLoading] = useState(false);
+
+  // 从统一验证页 /verify 返回后清理历史状态，避免刷新页面重复触发
+  useEffect(() => {
+    const state = location.state as VerifyReturnState | null;
+    if (
+      !state?.verified ||
+      state.type !== 'reset_password' ||
+      !state.challengeToken
+    ) {
+      return;
+    }
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
 
   const loadMFAStatus = useCallback(async () => {
     try {
@@ -236,8 +297,132 @@ const IrisSecuritySettings = () => {
     mfaStatus?.credentials || []
   ).filter((c) => c.type === 'webauthn' || c.type === 'passkey');
 
+  const hasPassword = profile?.has_password ?? false;
+  const canVerifyByEmail = Boolean(profile?.email);
+  const canVerifyByTotp = Boolean(profile?.id && totpEnabled);
+  const passwordActionLabel = hasPassword ? '重置密码' : '设置密码';
+
+  const startPasswordVerify = (channelType: 'email-code' | 'totp') => {
+    const channel = channelType === 'email-code' ? profile?.email : profile?.id;
+    if (!channel) return;
+    setVerifyMethodModalVisible(false);
+    navigate('/verify', {
+      state: {
+        type: 'reset_password',
+        channelType,
+        channel,
+        returnTo: '/u/s',
+        title: hasPassword ? '重置密码验证' : '设置密码验证',
+      },
+    });
+  };
+
+  const handleTriggerPasswordReset = () => {
+    if (canVerifyByEmail && canVerifyByTotp) {
+      setVerifyMethodModalVisible(true);
+      return;
+    }
+    if (canVerifyByEmail) {
+      startPasswordVerify('email-code');
+      return;
+    }
+    if (canVerifyByTotp) {
+      startPasswordVerify('totp');
+      return;
+    }
+    toast.warning('请先绑定邮箱或启用身份验证器后再操作密码');
+  };
+
+  const closeResetPasswordModal = () => {
+    setResetPasswordModalVisible(false);
+    setResetChallengeToken('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setPasswordError(null);
+  };
+
+  const handleSubmitResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const validationError = validateNewPassword(newPassword, confirmPassword);
+    if (validationError) {
+      setPasswordError(validationError);
+      return;
+    }
+    if (!resetChallengeToken) {
+      toast.warning('安全验证凭证已失效，请重新验证');
+      closeResetPasswordModal();
+      return;
+    }
+    setPasswordError(null);
+    try {
+      setResetPasswordLoading(true);
+      await resetOwnPassword(auth, resetChallengeToken, newPassword);
+      toast.success(hasPassword ? '密码已重置' : '密码已设置');
+      closeResetPasswordModal();
+      await reloadProfile();
+    } catch (error: unknown) {
+      if (isChallengeExpiredError(error)) {
+        toast.warning('安全验证已过期或已使用，请重新验证');
+        closeResetPasswordModal();
+      } else {
+        showError(error);
+      }
+    } finally {
+      setResetPasswordLoading(false);
+    }
+  };
   return (
     <div className={styles.container}>
+      {/* 登录密码 */}
+      <section className={styles.section}>
+        <Typography.Text
+          size="sm"
+          tone="muted"
+          weight="medium"
+          className={styles.sectionLabel}
+        >
+          登录密码
+        </Typography.Text>
+
+        <Item
+          className={styles.listItem}
+          media={{
+            type: 'icon',
+            content: <Lock size={16} aria-hidden="true" />,
+          }}
+          classes={{
+            media: styles.itemMedia,
+            title: styles.itemTitle,
+          }}
+          title={
+            <>
+              <span>登录密码</span>
+              <Tag type={hasPassword ? 'success' : 'default'}>
+                {hasPassword ? '已设置' : '未设置'}
+              </Tag>
+            </>
+          }
+          description={
+            hasPassword
+              ? '通过安全验证后可重置当前账户的登录密码'
+              : '设置登录密码后，可使用邮箱和密码登录当前账户'
+          }
+          actions={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleTriggerPasswordReset}
+            >
+              {passwordActionLabel}
+            </Button>
+          }
+        />
+      </section>
+
+      <Separator />
       {/* 两步验证（TOTP） */}
       <section className={styles.section}>
         <Typography.Text
@@ -475,6 +660,165 @@ const IrisSecuritySettings = () => {
             </Button>
           </div>
         )}
+      </Dialog>
+
+      {/* 选择重置密码验证方式弹窗 */}
+      <Dialog
+        title="选择安全验证方式"
+        description="完成身份验证后即可设置新的登录密码"
+        open={verifyMethodModalVisible}
+        onOpenChange={setVerifyMethodModalVisible}
+        classes={{ content: styles.passwordDialog }}
+      >
+        <div className={styles.verifyMethodList}>
+          {canVerifyByEmail && (
+            <Button
+              type="button"
+              variant="outline"
+              block
+              className={styles.verifyMethodBtn}
+              onClick={() => startPasswordVerify('email-code')}
+            >
+              <Mail size={16} aria-hidden="true" />
+              <span className={styles.verifyMethodMeta}>
+                <span>邮箱验证码</span>
+                <Typography.Text size="sm" tone="muted">
+                  {profile?.email}
+                </Typography.Text>
+              </span>
+            </Button>
+          )}
+          {canVerifyByTotp && (
+            <Button
+              type="button"
+              variant="outline"
+              block
+              className={styles.verifyMethodBtn}
+              onClick={() => startPasswordVerify('totp')}
+            >
+              <ShieldCheck size={16} aria-hidden="true" />
+              <span className={styles.verifyMethodMeta}>
+                <span>身份验证器 (TOTP)</span>
+                <Typography.Text size="sm" tone="muted">
+                  使用验证器应用中的 6 位动态口令
+                </Typography.Text>
+              </span>
+            </Button>
+          )}
+        </div>
+      </Dialog>
+
+      {/* 设置/重置密码弹窗 */}
+      <Dialog
+        title={hasPassword ? '重置登录密码' : '设置登录密码'}
+        description="安全验证已通过，请设置新的登录密码"
+        open={resetPasswordModalVisible}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            closeResetPasswordModal();
+          }
+        }}
+        classes={{ content: styles.passwordDialog }}
+      >
+        <form
+          className={styles.passwordForm}
+          onSubmit={(e) => void handleSubmitResetPassword(e)}
+        >
+          <div className={styles.passwordFieldGroup}>
+            <Typography.Text size="sm" weight="medium">
+              新密码
+            </Typography.Text>
+            <Input
+              type={showNewPassword ? 'text' : 'password'}
+              value={newPassword}
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                if (passwordError) setPasswordError(null);
+              }}
+              placeholder="请输入至少 8 位新密码"
+              autoComplete="new-password"
+              disabled={resetPasswordLoading}
+              autoFocus
+              prefix={<Lock size={15} aria-hidden="true" />}
+              suffix={
+                <button
+                  type="button"
+                  className={styles.passwordToggle}
+                  onClick={() => setShowNewPassword((prev) => !prev)}
+                  aria-label={showNewPassword ? '隐藏密码' : '显示密码'}
+                >
+                  {showNewPassword ? (
+                    <EyeOff size={15} aria-hidden="true" />
+                  ) : (
+                    <Eye size={15} aria-hidden="true" />
+                  )}
+                </button>
+              }
+            />
+          </div>
+
+          <div className={styles.passwordFieldGroup}>
+            <Typography.Text size="sm" weight="medium">
+              确认新密码
+            </Typography.Text>
+            <Input
+              type={showConfirmPassword ? 'text' : 'password'}
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (passwordError) setPasswordError(null);
+              }}
+              placeholder="请再次输入新密码"
+              autoComplete="new-password"
+              disabled={resetPasswordLoading}
+              prefix={<Lock size={15} aria-hidden="true" />}
+              suffix={
+                <button
+                  type="button"
+                  className={styles.passwordToggle}
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={showConfirmPassword ? '隐藏密码' : '显示密码'}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={15} aria-hidden="true" />
+                  ) : (
+                    <Eye size={15} aria-hidden="true" />
+                  )}
+                </button>
+              }
+            />
+          </div>
+
+          {passwordError ? (
+            <Typography.Text size="sm" className={styles.passwordError}>
+              {passwordError}
+            </Typography.Text>
+          ) : (
+            <Typography.Text size="sm" tone="muted">
+              密码长度至少 8 位，明文密码不会上传至服务器
+            </Typography.Text>
+          )}
+
+          <div className={styles.passwordActions}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeResetPasswordModal}
+              disabled={resetPasswordLoading}
+            >
+              取消
+            </Button>
+            <Button
+              type="submit"
+              disabled={
+                resetPasswordLoading || !newPassword || !confirmPassword
+              }
+            >
+              {resetPasswordLoading ? <Spinner size="sm" /> : null}
+              {hasPassword ? '确认重置' : '确认设置'}
+            </Button>
+          </div>
+        </form>
       </Dialog>
     </div>
   );

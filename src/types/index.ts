@@ -200,6 +200,8 @@ export interface IDPInitiateRequest {
   connection: string;
   /** 登录策略（可选） */
   strategy?: string;
+  /** 各 IDP 协议专属初始化参数（如 OPAQUE 登录传 { principal, ke1 }） */
+  params?: Record<string, unknown>;
 }
 
 /**
@@ -375,6 +377,8 @@ export interface UserProfile {
   email_verified: boolean;
   /** 手机号 */
   phone?: string;
+  /** 是否已设置登录密码 */
+  has_password: boolean;
 }
 
 /**
@@ -500,8 +504,32 @@ export interface UpdateProfileRequest {
   picture?: string;
   email?: string;
   phone?: string;
-  old_password?: string;
-  password?: string;
+}
+
+/**
+ * OPAQUE 设置/重置密码第一步请求（POST /api/password）
+ */
+export interface BeginPasswordResetRequest {
+  /** Base64URL 编码的 OPAQUE RegistrationRequest */
+  registration_request: string;
+}
+
+/**
+ * OPAQUE 设置/重置密码第一步响应
+ */
+export interface BeginPasswordResetResponse {
+  /** 短期一次性注册会话 ID */
+  uid: string;
+  /** Base64URL 编码的 OPAQUE RegistrationResponse */
+  registration_response: string;
+}
+
+/**
+ * OPAQUE 设置/重置密码第二步请求（POST /api/password/:uid）
+ */
+export interface FinishPasswordResetRequest {
+  /** Base64URL 编码的 OPAQUE RegistrationRecord */
+  registration_record: string;
 }
 
 // ==================== 账户关联 ====================

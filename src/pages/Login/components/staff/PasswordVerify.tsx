@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
 import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import type {
@@ -7,7 +8,8 @@ import type {
   RedirectAction,
   Connection,
 } from '@/types';
-import { login, isRedirectAction } from '@/services/api';
+import { initiateIDP, login, isRedirectAction } from '@/services/api';
+import { startPasswordLogin, finishPasswordLogin } from '@/utils/opaque';
 import { isRateLimitError, getRateLimitData, showError } from '@/utils/error';
 import CaptchaStep from '@/components/CaptchaStep';
 import styles from './index.module.scss';
@@ -37,6 +39,7 @@ const PasswordVerify = ({
   onChallenge,
   onError,
 }: PasswordVerifyProps) => {
+  const navigate = useNavigate();
   const form = Form.useForm<{ password: string }>({
     defaultValues: { password: '' },
   });
@@ -66,11 +69,39 @@ const PasswordVerify = ({
 
   const performLogin = useCallback(
     async (password: string) => {
+      const { clientLoginState, ke1 } = await startPasswordLogin(password);
+      const initResponse = await initiateIDP({
+        connection: 'staff',
+        strategy: 'password',
+        params: {
+          principal: email,
+          ke1,
+        },
+      });
+
+      if (isRedirectAction(initResponse)) {
+        onRedirectAction(initResponse);
+        return;
+      }
+
+      const uid = initResponse.uid;
+      const ke2 = (initResponse.options as { ke2?: string } | undefined)?.ke2;
+      if (!uid || !ke2) {
+        throw new Error('密码认证初始化失败，请重试');
+      }
+
+      const finished = await finishPasswordLogin({
+        password,
+        clientLoginState,
+        ke2,
+      });
+
       const response = await login({
         connection: 'staff',
         strategy: 'password',
         principal: email,
-        proof: password,
+        uid,
+        proof: finished?.ke3 ?? '',
       });
 
       if (isRedirectAction(response)) {
@@ -197,6 +228,22 @@ const PasswordVerify = ({
           登录
         </Button>
       </Form>
+
+      <div className={styles.forgotRow}>
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className={styles.forgotButton}
+          onClick={() =>
+            navigate('/reset-password', {
+              state: { email, returnTo: '/login' },
+            })
+          }
+        >
+          忘记密码？
+        </Button>
+      </div>
     </div>
   );
 };
