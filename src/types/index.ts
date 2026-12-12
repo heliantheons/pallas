@@ -208,14 +208,8 @@ export interface IDPInitiateRequest {
 export interface IDPInitiateResponse {
   /** Connection 标识 */
   connection: string;
-  /** 认证会话 ID（如 Passkey/WebAuthn ceremony uid） */
-  uid?: string;
-  /** 跳转 URL */
-  url?: string;
-  /** 客户端动作名 */
-  action?: string;
-  /** 客户端动作参数 */
-  params?: Record<string, unknown>;
+  /** 跳转 URL（OAuth 授权入口） */
+  location?: string;
   /** WebAuthn 等协议选项 */
   options?: Record<string, unknown>;
 }
@@ -252,8 +246,6 @@ export interface LoginRequest {
   strategy?: string;
   /** 身份主体（用户名/邮箱/手机号/OpenID...） */
   principal?: string;
-  /** 认证会话 ID（如 Passkey/WebAuthn ceremony uid） */
-  uid?: string;
   /** 凭证证明（OAuth code / captcha token / OTP 等） */
   proof?: unknown;
 }
