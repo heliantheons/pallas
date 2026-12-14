@@ -62,7 +62,6 @@ const ResetPasswordPage = () => {
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
-  const [isSending, setIsSending] = useState(false);
   const [challenge, setChallenge] = useState<ChallengeResponse | null>(null);
   const [captchaConfig, setCaptchaConfig] = useState<CaptchaConfig | null>(
     null
@@ -152,40 +151,38 @@ const ResetPasswordPage = () => {
     async (token: string) => {
       if (!captchaConfig) return;
 
-      setChallenge({
-        challenge_id: captchaConfig.challengeId,
-        type: 'email-code',
-        hint: '验证码发送中...',
-        retry_after: DEFAULT_RETRY_AFTER,
-        principal: email,
-      });
-      setViewState('code_input');
-      setIsSending(true);
-
       try {
-        await continueChallenge(captchaConfig.challengeId, {
+        const resp = await continueChallenge(captchaConfig.challengeId, {
           type: 'captcha',
           strategy: captchaConfig.strategy,
           proof: token,
         });
-        setChallenge((prev) =>
-          prev ? { ...prev, hint: `验证码已发送至 ${email}` } : prev
-        );
+        setChallenge({
+          challenge_id: captchaConfig.challengeId,
+          type: 'email-code',
+          hint: `验证码已发送至 ${email}`,
+          retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
+          principal: email,
+        });
+        setViewState('code_input');
         toast.success('验证码已发送');
       } catch (error: unknown) {
         if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
           toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
-          setChallenge((prev) =>
-            prev ? { ...prev, retry_after: retryAfter } : prev
-          );
-        } else {
-          showError(error);
-          setViewState('captcha');
+          setChallenge({
+            challenge_id: info?.challengeId ?? captchaConfig.challengeId,
+            type: 'email-code',
+            hint: `请求过于频繁，请 ${retryAfter} 秒后重试`,
+            retry_after: retryAfter,
+            principal: email,
+          });
+          setViewState('code_input');
+          return;
         }
-      } finally {
-        setIsSending(false);
+        showError(error);
+        throw error;
       }
     },
     [captchaConfig, email]
@@ -390,8 +387,10 @@ const ResetPasswordPage = () => {
 
           {viewState === 'captcha' && captchaConfig && (
             <CaptchaStep
+              key={captchaConfig.challengeId}
               siteKey={captchaConfig.siteKey}
-              onSuccess={(token) => void handleCaptchaSuccess(token)}
+              onSuccess={handleCaptchaSuccess}
+              onRetry={() => void startResetChallenge(email)}
               onCancel={() => setViewState('email')}
             />
           )}
@@ -400,7 +399,6 @@ const ResetPasswordPage = () => {
             <ChallengeVerify
               challenge={challenge}
               loading={isLoading}
-              sending={isSending}
               onContinue={(code) => void handleCodeContinue(code)}
               onCancel={() => setViewState('email')}
               onResend={() => void handleResend()}
