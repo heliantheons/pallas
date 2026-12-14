@@ -26,6 +26,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuth } from '@/providers/AuthProvider';
+import AegisLoader from '@/components/AegisLoader';
 import {
   getMFAStatus,
   setupMFA,
@@ -287,7 +288,7 @@ const IrisSecuritySettings = () => {
   if (loading) {
     return (
       <div className={styles.loading}>
-        <Spinner />
+        <AegisLoader size="sm" ariaLabel="正在加载安全设置..." />
       </div>
     );
   }

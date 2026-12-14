@@ -1,4 +1,4 @@
-// Staff 登录组件样式（Cool Neutral + Cobalt）
+// Staff 登录组件样式（Cool Neutral + Klein Blue）
 $ink: #18181b;
 $ink-secondary: #525866;
 $ink-muted: #868e9c;
@@ -6,9 +6,9 @@ $border: #e5e7eb;
 $border-strong: #d1d5db;
 $surface: #ffffff;
 $surface-subtle: #f3f4f6;
-$accent: #364fc7;
-$accent-hover: #2b41a8;
-$accent-soft: #eef2ff;
+$accent: var(--pallas-accent, #002fa7);
+$accent-hover: var(--pallas-accent-hover, #002382);
+$accent-soft: var(--pallas-accent-soft, #eef2fb);
 $danger: #dc2626;
 $danger-soft: #fef2f2;
 
@@ -73,7 +73,7 @@ $danger-soft: #fef2f2;
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(54, 79, 199, 0.18);
+    box-shadow: 0 0 0 3px var(--pallas-accent-ring, rgba(0, 47, 167, 0.22));
   }
 }
 
@@ -197,27 +197,8 @@ $danger-soft: #fef2f2;
   text-align: center;
 }
 
-.initSpinner {
-  width: 26px;
-  height: 26px;
-  color: $accent;
-  margin-bottom: 12px;
-}
-
-.sendingSpinner {
-  width: 30px;
-  height: 30px;
-  border: 2.5px solid $border;
-  border-top-color: $accent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin-bottom: 16px;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.webauthnLoader {
+  margin-bottom: 14px;
 }
 
 .webauthnIcon {

@@ -2,8 +2,8 @@ $canvas-bg: #f6f7f9;
 $surface: #ffffff;
 $ink: #18181b;
 $ink-secondary: #525866;
-$accent: #364fc7;
-$accent-hover: #2b41a8;
+$accent: var(--pallas-accent, #002fa7);
+$accent-hover: var(--pallas-accent-hover, #002382);
 
 .container {
   width: 100%;
@@ -15,7 +15,7 @@ $accent-hover: #2b41a8;
   background:
     radial-gradient(
       960px 440px at 50% -10%,
-      rgba(54, 79, 199, 0.05),
+      var(--pallas-accent-glow, rgba(0, 47, 167, 0.048)),
       transparent 72%
     ),
     $canvas-bg;
@@ -53,21 +53,8 @@ $accent-hover: #2b41a8;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 0;
-  gap: 14px;
+  padding: 24px 0;
   text-align: center;
-}
-
-.loadingSpinner {
-  width: 28px;
-  height: 28px;
-  color: $accent;
-}
-
-.loadingText {
-  margin: 0;
-  color: $ink-secondary;
-  font-size: 14px;
 }
 
 .body {
@@ -85,14 +72,14 @@ $accent-hover: #2b41a8;
   border-radius: 16px;
   overflow: hidden;
   border: none;
-  background: #eef2ff;
+  background: var(--pallas-accent-soft, #eef2fb);
   box-shadow:
-    0 6px 16px -4px rgba(54, 79, 199, 0.16),
+    0 6px 16px -4px var(--pallas-accent-shadow, rgba(0, 47, 167, 0.16)),
     0 2px 4px rgba(24, 24, 27, 0.06);
 }
 
 .avatarFallback {
-  background: #eef2ff;
+  background: var(--pallas-accent-soft, #eef2fb);
   color: $accent;
   font-size: 21px;
   font-weight: 600;

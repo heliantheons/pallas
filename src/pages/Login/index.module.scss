@@ -1,5 +1,5 @@
 // ========================================
-// 登录页面样式 · Cool Neutral + Cobalt
+// 登录页面样式 · Cool Neutral + Klein Blue
 // ========================================
 
 $canvas-bg: #f6f7f9;
@@ -10,8 +10,8 @@ $border-strong: #d1d5db;
 $ink: #18181b;
 $ink-secondary: #525866;
 $ink-muted: #868e9c;
-$accent: #364fc7;
-$accent-hover: #2b41a8;
+$accent: var(--pallas-accent, #002fa7);
+$accent-hover: var(--pallas-accent-hover, #002382);
 
 .container {
   min-height: 100dvh;
@@ -23,7 +23,7 @@ $accent-hover: #2b41a8;
   background:
     radial-gradient(
       960px 440px at 50% -10%,
-      rgba(54, 79, 199, 0.055),
+      var(--pallas-accent-glow, rgba(0, 47, 167, 0.048)),
       transparent 72%
     ),
     $canvas-bg;
@@ -159,7 +159,7 @@ $accent-hover: #2b41a8;
     filter 0.18s ease;
 
   &:focus-visible {
-    outline: 2px solid rgba(54, 79, 199, 0.35);
+    outline: 2px solid rgba(0, 47, 167, 0.35);
     outline-offset: 2px;
   }
 
@@ -392,20 +392,7 @@ $accent-hover: #2b41a8;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 56px 0;
-  gap: 14px;
-
-  p {
-    margin: 0;
-    color: $ink-secondary;
-    font-size: 13.5px;
-  }
-}
-
-.loadingSpinner {
-  width: 28px;
-  height: 28px;
-  color: $accent;
+  padding: 44px 0;
 }
 
 // ========================================

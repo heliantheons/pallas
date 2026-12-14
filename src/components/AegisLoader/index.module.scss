@@ -1,0 +1,46 @@
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--pallas-accent, #002fa7);
+}
+
+.svg {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.keyhole {
+  transform-box: view-box;
+  transform-origin: 128px 116px;
+}
+
+.label {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #525866;
+}
+
+.description {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #868e9c;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

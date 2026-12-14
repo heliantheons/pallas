@@ -8,11 +8,11 @@
   padding-inline: 1.25rem;
   border-radius: 9999px;
   border: none;
-  background: #364fc7;
+  background: var(--pallas-accent, #002fa7);
   color: #ffffff;
   font-weight: 500;
 
   &:hover:not(:disabled) {
-    background: #2b41a8;
+    background: var(--pallas-accent-hover, #002382);
   }
 }

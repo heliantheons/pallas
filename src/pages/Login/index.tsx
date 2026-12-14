@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Popover, Spinner, Tooltip, toast } from '@heliannuuthus/ui';
+import { Popover, Tooltip, toast } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import { useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
@@ -621,8 +622,7 @@ const LoginPage = () => {
           <section className={styles.card}>
             <div className={styles.main}>
               <div className={styles.loadingState}>
-                <Spinner className={styles.loadingSpinner} />
-                <p>正在加载...</p>
+                <AegisLoader size="md" label="正在加载..." />
               </div>
             </div>
           </section>

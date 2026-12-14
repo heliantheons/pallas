@@ -6,10 +6,10 @@ import {
   DropdownMenu,
   Layout,
   Separator,
-  Spinner,
   Typography,
   toast,
 } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import type { DropdownMenuEntry } from '@heliannuuthus/ui';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
@@ -148,10 +148,7 @@ const UserLayout = () => {
   if (!ready || !authenticated || loading) {
     return (
       <div className={styles.loading}>
-        <Spinner size="lg" />
-        <Typography.Text size="sm" tone="muted">
-          正在加载账户信息...
-        </Typography.Text>
+        <AegisLoader size="lg" label="正在加载账户信息..." />
       </div>
     );
   }

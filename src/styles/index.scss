@@ -1,4 +1,25 @@
 // ========================================
+// Pallas 主题色变量 · IKB Klein Blue
+// ========================================
+
+:root {
+  --pallas-accent: #002fa7;
+  --pallas-accent-hover: #002382;
+  --pallas-accent-soft: #eef2fb;
+  --pallas-accent-tint: #f4f7fd;
+  --pallas-accent-glow: rgba(0, 47, 167, 0.048);
+  --pallas-accent-ring: rgba(0, 47, 167, 0.22);
+  --pallas-accent-border: rgba(0, 47, 167, 0.16);
+  --pallas-accent-shadow: rgba(0, 47, 167, 0.16);
+
+  // 对齐 @heliannuuthus/ui 主色 token
+  --primary: #002fa7;
+  --primary-foreground: #ffffff;
+  --accent: #eef2fb;
+  --accent-foreground: #002fa7;
+}
+
+// ========================================
 // 全局基础样式 - 放置在 @layer base 避免覆盖 @heliannuuthus/ui 的 Tailwind utilities
 // ========================================
 
@@ -27,16 +48,16 @@
   }
 
   a {
-    color: #364fc7;
+    color: var(--pallas-accent);
     text-decoration: none;
 
     &:hover {
-      color: #2b41a8;
+      color: var(--pallas-accent-hover);
     }
   }
 
   ::selection {
-    background: rgba(54, 79, 199, 0.14);
+    background: rgba(0, 47, 167, 0.14);
     color: #18181b;
   }
 }

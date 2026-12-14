@@ -54,7 +54,7 @@ $ink-muted: #868e9c;
 .spinner {
   width: 18px;
   height: 18px;
-  color: #364fc7;
+  color: var(--pallas-accent, #002fa7);
 }
 
 .chevronBadge {

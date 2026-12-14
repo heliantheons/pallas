@@ -35,7 +35,7 @@ const iconBrandColors: Record<string, string> = {
   alipay: '#1677ff',
   douyin: '#18181b',
   user: '#3f3f46',
-  staff: '#364fc7',
+  staff: '#002fa7',
 };
 
 const IDPIcons: Record<

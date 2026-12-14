@@ -11,7 +11,7 @@ $surface: #ffffff;
   background:
     radial-gradient(
       960px 440px at 50% -10%,
-      rgba(54, 79, 199, 0.05),
+      var(--pallas-accent-glow, rgba(0, 47, 167, 0.048)),
       transparent 72%
     ),
     $canvas-bg;

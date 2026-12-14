@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Spinner } from '@heliannuuthus/ui';
+import { Button } from '@heliannuuthus/ui';
 import { AlertCircle } from 'lucide-react';
+import AegisLoader from '@/components/AegisLoader';
 import { useAuth } from '@/providers/AuthProvider';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
 import styles from './index.module.scss';
@@ -60,8 +61,7 @@ const AuthCallbackPage = () => {
     <div className={styles.container}>
       <section className={styles.card}>
         <div className={styles.stateBody}>
-          <Spinner className={styles.loadingSpinner} />
-          <p className={styles.loadingText}>正在完成登录...</p>
+          <AegisLoader size="md" label="正在完成登录..." />
         </div>
       </section>
     </div>

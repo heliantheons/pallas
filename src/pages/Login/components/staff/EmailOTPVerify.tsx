@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Spinner, toast } from '@heliannuuthus/ui';
+import { toast } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import type {
   ChallengeResponse,
   LoginResponse,
@@ -334,8 +335,7 @@ const EmailOTPVerify = ({
   if (viewState === 'init') {
     return (
       <div className={styles.centerContent}>
-        <Spinner className={styles.initSpinner} />
-        <p className={styles.webauthnHint}>正在发送验证码...</p>
+        <AegisLoader size="sm" label="正在发送验证码..." />
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Avatar, Button, Spinner } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import { useNavigate } from 'react-router-dom';
 import { getIdentifyContext, confirmIdentify } from '@/services/api';
 import { getAvatarInitial } from '@/constants/logos';
@@ -89,8 +90,7 @@ function BindingPage() {
       <div className={styles.container}>
         <section className={styles.card}>
           <div className={styles.loadingState}>
-            <Spinner className={styles.loadingSpinner} />
-            <p className={styles.loadingText}>正在获取关联信息...</p>
+            <AegisLoader size="md" label="正在获取关联信息..." />
           </div>
         </section>
       </div>
