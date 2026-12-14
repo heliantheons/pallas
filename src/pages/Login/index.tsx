@@ -414,8 +414,8 @@ const LoginPage = () => {
         handleRedirectAction(response);
         return;
       }
-      if (response.url) {
-        smartNavigate(response.url, navigate);
+      if (response.location) {
+        smartNavigate(response.location, navigate);
         return;
       }
       throw new Error(`IDP ${connection} did not return a redirect`);
@@ -566,7 +566,6 @@ const LoginPage = () => {
     const entry = await initiateIDP({ connection: 'passkey' });
     if (isRedirectAction(entry)) return entry;
 
-    if (!entry.uid) throw new Error('WebAuthn uid missing from idp response');
     if (!entry.options) {
       throw new Error('WebAuthn options missing from idp response');
     }
@@ -579,7 +578,6 @@ const LoginPage = () => {
 
     return login({
       connection: 'passkey',
-      uid: entry.uid,
       proof: JSON.stringify(assertionResponse),
     });
   }, [authContext]);
