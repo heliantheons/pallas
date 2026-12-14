@@ -91,9 +91,8 @@ const PasswordVerify = ({
         return;
       }
 
-      const uid = initResponse.uid;
       const ke2 = (initResponse.options as { ke2?: string } | undefined)?.ke2;
-      if (!uid || !ke2) {
+      if (!ke2) {
         throw new Error('密码认证初始化失败，请重试');
       }
 
@@ -107,7 +106,6 @@ const PasswordVerify = ({
         connection: 'staff',
         strategy: 'password',
         principal: email,
-        uid,
         proof: finished?.ke3 ?? '',
       });
 
