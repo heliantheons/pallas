@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Button, Spinner } from '@heliannuuthus/ui';
+import { Button } from '@heliannuuthus/ui';
 import { AlertCircle } from 'lucide-react';
+import AegisLoader from '@/components/AegisLoader';
 import api, { isRedirectAction } from '@/services/api';
 import { getErrorMessage } from '@/utils/error';
 import { smartNavigate } from '@/utils/navigation';
@@ -59,8 +60,7 @@ const AuthorizePage = () => {
       <div className={styles.container}>
         <section className={styles.card}>
           <div className={styles.stateBody}>
-            <Spinner className={styles.loadingSpinner} />
-            <p className={styles.loadingText}>正在处理授权请求...</p>
+            <AegisLoader size="md" label="正在处理授权请求..." />
           </div>
         </section>
       </div>

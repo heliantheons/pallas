@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button, Spinner, Typography, toast } from '@heliannuuthus/ui';
+import { Button, Typography, toast } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import { ArrowLeft } from 'lucide-react';
 import type { ChallengeResponse, ChannelType } from '@/types';
 import { initiateChallenge, continueChallenge } from '@/services/api';
@@ -323,10 +324,7 @@ const VerifyPage = () => {
 
           {viewState === 'init' && (
             <div className={styles.centerState}>
-              <Spinner size="lg" />
-              <Typography.Text size="sm" tone="muted">
-                正在发起验证...
-              </Typography.Text>
+              <AegisLoader size="md" label="正在发起验证..." />
             </div>
           )}
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button, Spinner, toast } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import { ArrowLeft, KeyRound } from 'lucide-react';
 import type {
   ChallengeResponse,
@@ -155,14 +156,15 @@ const WebAuthnVerify = ({
   if (viewState === 'verifying' && isLoading) {
     return (
       <div className={styles.centerContent}>
-        <div className={styles.webauthnIcon}>
-          <KeyRound size={28} aria-hidden="true" />
-        </div>
+        <AegisLoader
+          size="md"
+          ariaLabel="正在等待安全密钥验证"
+          className={styles.webauthnLoader}
+        />
         <h3 className={styles.webauthnTitle}>安全密钥验证</h3>
         <p className={styles.webauthnHint}>
           请使用您的安全密钥或生物识别完成验证...
         </p>
-        <div className={styles.sendingSpinner} />
       </div>
     );
   }

@@ -4,11 +4,11 @@ import {
   AlertDialog,
   Button,
   Item,
-  Spinner,
   Tag,
   Typography,
   toast,
 } from '@heliannuuthus/ui';
+import AegisLoader from '@/components/AegisLoader';
 import { useAuth } from '@/providers/AuthProvider';
 import { getIdentities, unbindIdentity } from '@/services/irisApi';
 import { showError } from '@/utils/error';
@@ -156,7 +156,7 @@ const IrisLinkedAccounts = () => {
   if (loading) {
     return (
       <div className={styles.loading}>
-        <Spinner />
+        <AegisLoader size="sm" ariaLabel="正在加载关联账号..." />
       </div>
     );
   }

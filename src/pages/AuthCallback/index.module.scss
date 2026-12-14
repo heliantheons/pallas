@@ -2,8 +2,8 @@ $canvas-bg: #f6f7f9;
 $surface: #ffffff;
 $ink: #18181b;
 $ink-secondary: #525866;
-$accent: #364fc7;
-$accent-hover: #2b41a8;
+$accent: var(--pallas-accent, #002fa7);
+$accent-hover: var(--pallas-accent-hover, #002382);
 $danger: #dc2626;
 $danger-soft: #fef2f2;
 
@@ -17,7 +17,7 @@ $danger-soft: #fef2f2;
   background:
     radial-gradient(
       960px 440px at 50% -10%,
-      rgba(54, 79, 199, 0.05),
+      var(--pallas-accent-glow, rgba(0, 47, 167, 0.048)),
       transparent 72%
     ),
     $canvas-bg;
@@ -57,18 +57,6 @@ $danger-soft: #fef2f2;
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-
-.loadingSpinner {
-  width: 28px;
-  height: 28px;
-  color: $accent;
-}
-
-.loadingText {
-  margin: 14px 0 0;
-  color: $ink-secondary;
-  font-size: 14px;
 }
 
 .errorBadge {

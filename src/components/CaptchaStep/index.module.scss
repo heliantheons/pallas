@@ -1,7 +1,7 @@
 $text-primary: #18181b;
 $text-secondary: #525866;
 $text-muted: #868e9c;
-$primary-color: #364fc7;
+$primary-color: var(--pallas-accent, #002fa7);
 $danger-color: #dc2626;
 
 .container {

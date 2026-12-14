@@ -1,6 +1,6 @@
-// Cool Neutral + Cobalt tokens
-$primary-color: #364fc7;
-$primary-hover: #2b41a8;
+// Cool Neutral + Klein Blue tokens
+$primary-color: var(--pallas-accent, #002fa7);
+$primary-hover: var(--pallas-accent-hover, #002382);
 $text-primary: #18181b;
 $text-secondary: #525866;
 $text-muted: #868e9c;
