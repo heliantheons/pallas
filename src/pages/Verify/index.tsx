@@ -76,7 +76,6 @@ const VerifyPage = () => {
     channel ? 'init' : 'invalid'
   );
   const [isLoading, setIsLoading] = useState(false);
-  const [isSending, setIsSending] = useState(false);
   const [challenge, setChallenge] = useState<ChallengeResponse | null>(null);
   const [captchaConfig, setCaptchaConfig] = useState<CaptchaConfig | null>(
     null
@@ -94,6 +93,7 @@ const VerifyPage = () => {
       return;
     }
 
+    setViewState('init');
     setIsLoading(true);
     try {
       const response = await initiateChallenge({
@@ -158,40 +158,38 @@ const VerifyPage = () => {
     async (token: string) => {
       if (!captchaConfig) return;
 
-      setChallenge({
-        challenge_id: captchaConfig.challengeId,
-        type: channelType,
-        hint: '验证码发送中...',
-        retry_after: DEFAULT_RETRY_AFTER,
-        principal: channel,
-      });
-      setViewState('code_input');
-      setIsSending(true);
-
       try {
-        await continueChallenge(captchaConfig.challengeId, {
+        const resp = await continueChallenge(captchaConfig.challengeId, {
           type: 'captcha',
           strategy: captchaConfig.strategy,
           proof: token,
         });
-        setChallenge((prev) =>
-          prev ? { ...prev, hint: `验证码已发送至 ${channel}` } : prev
-        );
+        setChallenge({
+          challenge_id: captchaConfig.challengeId,
+          type: channelType,
+          hint: `验证码已发送至 ${channel}`,
+          retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
+          principal: channel,
+        });
+        setViewState('code_input');
         toast.success('验证码已发送');
       } catch (error: unknown) {
         if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
           toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
-          setChallenge((prev) =>
-            prev ? { ...prev, retry_after: retryAfter } : prev
-          );
-        } else {
-          showError(error);
-          setViewState('captcha');
+          setChallenge({
+            challenge_id: info?.challengeId ?? captchaConfig.challengeId,
+            type: channelType,
+            hint: `请求过于频繁，请 ${retryAfter} 秒后重试`,
+            retry_after: retryAfter,
+            principal: channel,
+          });
+          setViewState('code_input');
+          return;
         }
-      } finally {
-        setIsSending(false);
+        showError(error);
+        throw error;
       }
     },
     [captchaConfig, channel, channelType]
@@ -320,8 +318,10 @@ const VerifyPage = () => {
 
           {viewState === 'captcha' && captchaConfig && (
             <CaptchaStep
+              key={captchaConfig.challengeId}
               siteKey={captchaConfig.siteKey}
-              onSuccess={(token) => void handleCaptchaSuccess(token)}
+              onSuccess={handleCaptchaSuccess}
+              onRetry={() => void startChallenge()}
               onCancel={handleBack}
             />
           )}
@@ -330,7 +330,6 @@ const VerifyPage = () => {
             <ChallengeVerify
               challenge={challenge}
               loading={isLoading}
-              sending={isSending}
               onContinue={(code) => void handleContinue(code)}
               onCancel={handleBack}
               onResend={() => void handleResend()}

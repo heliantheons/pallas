@@ -2,13 +2,20 @@ import { useState, useCallback } from 'react';
 import { Button, Form, Input, Spinner, toast } from '@heliannuuthus/ui';
 import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import type {
+  AuthError,
   ChallengeResponse,
   LoginResponse,
   RedirectAction,
   Connection,
 } from '@/types';
 import { login, isRedirectAction } from '@/services/api';
-import { isRateLimitError, getRateLimitData, showError } from '@/utils/error';
+import {
+  isRateLimitError,
+  getRateLimitData,
+  isFlowExpiredError,
+  showFlowExpired,
+  showError,
+} from '@/utils/error';
 import CaptchaStep from '@/components/CaptchaStep';
 import styles from './index.module.scss';
 
@@ -103,13 +110,16 @@ const PasswordVerify = ({
         setCaptchaVerified(true);
         setViewState('password');
       } catch (error) {
-        if (isRateLimitError(error)) {
+        const authErr = error as AuthError;
+        if (isFlowExpiredError(authErr)) {
+          showFlowExpired();
+        } else if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           toast.warning(`请求过于频繁，请 ${info?.retryAfter || 60} 秒后重试`);
         } else {
           showError(error);
         }
-        setViewState('captcha');
+        throw error;
       }
     },
     [captchaConfig, onRedirectAction]
