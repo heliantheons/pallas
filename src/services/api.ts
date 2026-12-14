@@ -183,12 +183,8 @@ export const beginPasswordReset = async (
 export const finishPasswordReset = async (
   uid: string,
   data: FinishPasswordResetRequest
-): Promise<{ success: boolean }> => {
-  const response = await api.post<{ success: boolean }>(
-    `/password/${encodeURIComponent(uid)}`,
-    data
-  );
-  return response.data;
+): Promise<void> => {
+  await api.post(`/password/${encodeURIComponent(uid)}`, data);
 };
 
 /**
@@ -198,7 +194,7 @@ export const setPasswordWithOPAQUE = async (
   challengeToken: string,
   newPassword: string,
   bearerToken?: string
-): Promise<{ success: boolean }> => {
+): Promise<void> => {
   const { clientRegistrationState, registrationRequest } =
     await startPasswordRegistration(newPassword);
   const { uid, registration_response } = await beginPasswordReset(
@@ -211,7 +207,7 @@ export const setPasswordWithOPAQUE = async (
     registrationResponse: registration_response,
     clientRegistrationState,
   });
-  return finishPasswordReset(uid, {
+  await finishPasswordReset(uid, {
     registration_record: registrationRecord,
   });
 };

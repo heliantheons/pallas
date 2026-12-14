@@ -87,12 +87,12 @@ export async function resetOwnPassword(
   auth: WebAuth,
   challengeToken: string,
   newPassword: string
-): Promise<{ success: boolean }> {
+): Promise<void> {
   const token = await auth.getAccessToken(AUDIENCE);
   if (!token) {
     throw new Error('未认证：无法获取 iris access token');
   }
-  return setPasswordWithOPAQUE(challengeToken, newPassword, token);
+  await setPasswordWithOPAQUE(challengeToken, newPassword, token);
 }
 
 // ==================== MFA ====================
