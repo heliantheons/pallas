@@ -491,13 +491,11 @@ export interface Identity {
 }
 
 /**
- * 更新资料请求
+ * 更新资料请求（仅非敏感基础资料；邮箱/手机号走 /api/email、/api/phone）
  */
 export interface UpdateProfileRequest {
   nickname?: string;
   picture?: string;
-  email?: string;
-  phone?: string;
 }
 
 /**
