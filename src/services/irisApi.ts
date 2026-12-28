@@ -41,9 +41,13 @@ async function request<T>(
   auth: WebAuth,
   method: string,
   path: string,
-  body?: unknown
+  body?: unknown,
+  extraHeaders?: Record<string, string>
 ): Promise<T> {
-  const headers = await authHeaders(auth);
+  const headers = {
+    ...(await authHeaders(auth)),
+    ...extraHeaders,
+  };
   const url = `${getIrisApiBase()}${path}`;
 
   const response = await fetch(url, {
@@ -81,6 +85,28 @@ export async function updateProfile(
   data: UpdateProfileRequest
 ): Promise<UserProfile> {
   return request<UserProfile>(auth, 'PATCH', '/profile', data);
+}
+
+export async function updateEmail(
+  auth: WebAuth,
+  challengeToken: string
+): Promise<UserProfile> {
+  return request<UserProfile>(auth, 'PUT', '/email', undefined, {
+    'X-Challenge-Token': challengeToken,
+  });
+}
+
+export async function updatePhone(
+  auth: WebAuth,
+  challengeToken: string
+): Promise<UserProfile> {
+  return request<UserProfile>(auth, 'PUT', '/phone', undefined, {
+    'X-Challenge-Token': challengeToken,
+  });
+}
+
+export async function deletePhone(auth: WebAuth): Promise<UserProfile> {
+  return request<UserProfile>(auth, 'DELETE', '/phone');
 }
 
 export async function resetOwnPassword(
