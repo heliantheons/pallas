@@ -98,14 +98,6 @@
   border-radius: 0;
 }
 
-.itemMedia {
-  width: 36px;
-  height: 36px;
-  border-radius: calc(var(--radius) * 0.85);
-  background: var(--muted);
-  color: var(--muted-foreground);
-}
-
 .itemTitle {
   flex-wrap: wrap;
 }

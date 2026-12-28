@@ -46,14 +46,6 @@
   border-radius: 0;
 }
 
-.itemMedia {
-  width: 36px;
-  height: 36px;
-  border-radius: calc(var(--radius) * 0.85);
-  background: var(--muted);
-  color: var(--muted-foreground);
-}
-
 .itemTitle {
   flex-wrap: wrap;
 }
@@ -70,7 +62,7 @@
 
 // TOTP 绑定弹窗
 .totpDialog {
-  max-width: 420px;
+  max-width: 460px;
 }
 
 .totpBody {
@@ -94,7 +86,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   padding: 8px 10px 8px 14px;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 0.85);
@@ -102,11 +94,18 @@
 }
 
 .secretCode {
+  flex: 1;
+  min-width: 0;
   background: transparent;
   padding: 0;
-  font-size: 12.5px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   word-break: break-all;
+}
+
+.copySecretBtn {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .otpBlock {
@@ -139,6 +138,7 @@
   justify-content: flex-start;
   gap: 12px;
   padding: 12px 14px;
+  border-radius: calc(var(--radius) * 1.15);
   text-align: left;
 }
 

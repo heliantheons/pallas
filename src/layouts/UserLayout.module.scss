@@ -63,12 +63,14 @@
   user-select: none;
 }
 
-// 右上角统一用户下拉触发器（基于 @heliannuuthus/ui Button）
-.userTrigger {
-  height: 40px;
-  max-width: 236px;
-  padding: 0 12px 0 6px;
+// 右上角静态当前用户展示（不含下拉按钮与箭头）
+.userIdentity {
+  min-width: 0;
+  max-width: 220px;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  padding-right: 4px;
 }
 
 .userName {
@@ -77,46 +79,27 @@
   white-space: nowrap;
 }
 
-.userChevron {
-  flex: none;
-  color: var(--muted-foreground);
-}
-
-.userMenuContent {
-  min-width: 224px;
-}
-
-.menuUserHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 2px 0;
-}
-
-.menuUserSub {
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-// 主体双栏（Layout 内部自动 flex-row）
+// 主体双栏（Layout 内部自动 flex-row，撑满视口高度）
 .body {
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 36px 24px calc(72px + env(safe-area-inset-bottom, 0px));
+  padding: 36px 24px calc(32px + env(safe-area-inset-bottom, 0px));
   gap: 48px;
   align-items: flex-start;
+  flex: 1;
 }
 
-// 左侧纯文字菜单（加高侧栏高度与菜单项高度）
+// 左侧纯文字菜单（贴合视口高度，底部锚定退出登录）
 .sidebar {
   position: sticky;
   top: 104px;
-  min-height: 440px;
+  height: calc(100dvh - 136px);
+  min-height: 360px;
   padding-right: 20px;
   border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebarHeading {
@@ -144,6 +127,26 @@
   font-weight: 600;
 }
 
+.sidebarFooter {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.logoutBtn {
+  height: 40px;
+  justify-content: flex-start;
+  padding: 0 16px;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+
+  &:hover {
+    color: var(--destructive);
+    background: color-mix(in oklab, var(--destructive) 8%, transparent);
+  }
+}
+
 .main {
   min-width: 0;
   flex: 1;
@@ -169,7 +172,7 @@
 
   .topbar {
     height: 52px;
-    padding: 0 8px 0 14px;
+    padding: 0 14px;
     border-radius: 0 0 var(--radius) var(--radius);
   }
 
@@ -187,11 +190,13 @@
     position: static;
     width: 100% !important;
     flex-basis: auto !important;
+    height: auto;
     min-height: 0;
     padding-right: 0;
     padding-bottom: 12px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
+    gap: 10px;
   }
 
   .sidebarHeading {
@@ -208,6 +213,17 @@
     height: 38px;
     justify-content: center;
     padding: 0 10px;
+    font-size: 13.5px;
+  }
+
+  .sidebarFooter {
+    margin-top: 0;
+    padding-top: 8px;
+  }
+
+  .logoutBtn {
+    height: 36px;
+    justify-content: center;
     font-size: 13.5px;
   }
 

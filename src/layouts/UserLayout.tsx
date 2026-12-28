@@ -1,17 +1,15 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Avatar,
   Button,
-  DropdownMenu,
   Layout,
   Separator,
   Typography,
   toast,
 } from '@heliannuuthus/ui';
 import AegisLoader from '@/components/AegisLoader';
-import type { DropdownMenuEntry } from '@heliannuuthus/ui';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { getProfile } from '@/services/irisApi';
 import { IRIS_AUTH_CONFIG } from '@/config/env';
@@ -92,59 +90,6 @@ const UserLayout = () => {
     await authLogout();
   }, [authLogout]);
 
-  const displayName = profile?.nickname || '用户';
-
-  const userMenuItems = useMemo<DropdownMenuEntry[]>(
-    () => [
-      {
-        type: 'label',
-        label: (
-          <div className={styles.menuUserHeader}>
-            <Typography.Text size="sm" weight="semibold">
-              {displayName}
-            </Typography.Text>
-            {profile?.email ? (
-              <Typography.Text
-                size="sm"
-                tone="muted"
-                className={styles.menuUserSub}
-              >
-                {profile.email}
-              </Typography.Text>
-            ) : profile?.id ? (
-              <Typography.Text
-                size="sm"
-                tone="muted"
-                className={styles.menuUserSub}
-              >
-                {profile.id}
-              </Typography.Text>
-            ) : null}
-          </div>
-        ),
-      },
-      { type: 'separator' },
-      ...ROUTES.map((item) => ({
-        label: item.label,
-        onSelect: () => {
-          if (location.pathname !== item.value) {
-            navigate(item.value);
-          }
-        },
-      })),
-      { type: 'separator' },
-      {
-        label: '退出登录',
-        icon: <LogOut size={14} aria-hidden="true" />,
-        destructive: true,
-        onSelect: () => {
-          void handleLogout();
-        },
-      },
-    ],
-    [displayName, profile, location.pathname, navigate, handleLogout]
-  );
-
   if (!ready || !authenticated || loading) {
     return (
       <div className={styles.loading}>
@@ -153,6 +98,7 @@ const UserLayout = () => {
     );
   }
 
+  const displayName = profile?.nickname || '用户';
   const candidateLogoUrl = getBrandLogoUrl('iris') || '/pallas.svg';
   const irisLogoUrl = brandLogoFailed ? '/pallas.svg' : candidateLogoUrl;
 
@@ -189,36 +135,24 @@ const UserLayout = () => {
             </Typography.Text>
           </div>
 
-          <DropdownMenu
-            align="end"
-            side="bottom"
-            items={userMenuItems}
-            classes={{ content: styles.userMenuContent }}
-            trigger={
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className={styles.userTrigger}
-              >
-                <Avatar
-                  shape="circle"
-                  size="default"
-                  src={profile?.picture}
-                  alt={displayName}
-                  fallback={{
-                    children: getAvatarInitial(profile?.nickname),
-                  }}
-                />
-                <span className={styles.userName}>{displayName}</span>
-                <ChevronDown
-                  size={14}
-                  className={styles.userChevron}
-                  aria-hidden="true"
-                />
-              </Button>
-            }
-          />
+          <div className={styles.userIdentity}>
+            <Avatar
+              shape="circle"
+              size="default"
+              src={profile?.picture}
+              alt={displayName}
+              fallback={{
+                children: getAvatarInitial(profile?.nickname),
+              }}
+            />
+            <Typography.Text
+              size="sm"
+              weight="medium"
+              className={styles.userName}
+            >
+              {displayName}
+            </Typography.Text>
+          </div>
         </Layout.Header>
       </div>
 
@@ -262,6 +196,19 @@ const UserLayout = () => {
               );
             })}
           </nav>
+
+          <div className={styles.sidebarFooter}>
+            <Button
+              type="button"
+              variant="ghost"
+              block
+              className={styles.logoutBtn}
+              onClick={() => void handleLogout()}
+            >
+              <LogOut size={15} aria-hidden="true" />
+              退出登录
+            </Button>
+          </div>
         </Layout.Sidebar>
 
         <Layout.Content className={styles.main}>
