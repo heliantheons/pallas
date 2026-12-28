@@ -1,0 +1,75 @@
+// Iris 个人中心统一的语义彩色图标容器（收口 /u、/u/s、/u/c 视觉体系）
+
+.tile {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  align-self: center;
+  translate: none;
+  transform: none;
+  border-radius: calc(var(--radius) * 0.9);
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tileSm {
+  width: 32px;
+  height: 32px;
+  border-radius: calc(var(--radius) * 0.8);
+}
+
+// 克莱因主蓝：登录密码、员工账号
+.klein {
+  background: #eef2fb;
+  border-color: rgba(0, 47, 167, 0.16);
+  color: #002fa7;
+}
+
+// 天空蓝：电子邮箱
+.sky {
+  background: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.18);
+  color: #0284c7;
+}
+
+// 翡翠绿：手机号码、身份验证器 (TOTP)
+.emerald {
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.18);
+  color: #059669;
+}
+
+// 靛紫蓝：通行密钥 (Passkey)
+.indigo {
+  background: #eef2ff;
+  border-color: rgba(79, 70, 229, 0.18);
+  color: #4f46e5;
+}
+
+// 琥珀金：硬件安全密钥 (WebAuthn)
+.amber {
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.22);
+  color: #d97706;
+}
+
+// 第三方品牌图标容器（配合彩色多色矢量图标）
+.brand {
+  background: var(--background);
+  border-color: var(--border);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+.fallbackGlyph {
+  font-size: 13px;
+  font-weight: 600;
+  color: currentColor;
+}

@@ -18,6 +18,7 @@ import { updateProfile } from '@/services/irisApi';
 import { getAvatarInitial } from '@/constants/logos';
 import { showError } from '@/utils/error';
 import type { UserProfile } from '@/types';
+import mediaStyles from './ProfileMedia.module.scss';
 import styles from './ProfileInfo.module.scss';
 
 interface UserLayoutContext {
@@ -224,7 +225,7 @@ const IrisProfileInfo = () => {
               content: <Mail size={16} aria-hidden="true" />,
             },
             classes: {
-              media: styles.itemMedia,
+              media: `${mediaStyles.tile} ${mediaStyles.sky}`,
               title: styles.itemTitle,
             },
             title: (
@@ -275,7 +276,7 @@ const IrisProfileInfo = () => {
               content: <Phone size={16} aria-hidden="true" />,
             },
             classes: {
-              media: styles.itemMedia,
+              media: `${mediaStyles.tile} ${mediaStyles.emerald}`,
               title: styles.itemTitle,
             },
             title: '手机号码',

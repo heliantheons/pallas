@@ -49,6 +49,7 @@ import type {
   SetupWebAuthnBeginResponse,
   UserProfile,
 } from '@/types';
+import mediaStyles from './ProfileMedia.module.scss';
 import styles from './SecuritySettings.module.scss';
 
 const formatCredentialId = (credentialId?: string): string => {
@@ -394,7 +395,7 @@ const IrisSecuritySettings = () => {
             content: <Lock size={16} aria-hidden="true" />,
           }}
           classes={{
-            media: styles.itemMedia,
+            media: `${mediaStyles.tile} ${mediaStyles.klein}`,
             title: styles.itemTitle,
           }}
           title={
@@ -442,7 +443,7 @@ const IrisSecuritySettings = () => {
             content: <ShieldCheck size={16} aria-hidden="true" />,
           }}
           classes={{
-            media: styles.itemMedia,
+            media: `${mediaStyles.tile} ${mediaStyles.emerald}`,
             title: styles.itemTitle,
           }}
           title={
@@ -543,7 +544,7 @@ const IrisSecuritySettings = () => {
                   ),
                 },
                 classes: {
-                  media: styles.itemMedia,
+                  media: `${mediaStyles.tile} ${isPasskey ? mediaStyles.indigo : mediaStyles.amber}`,
                   title: styles.itemTitle,
                 },
                 title: (
@@ -618,6 +619,7 @@ const IrisSecuritySettings = () => {
                 type="button"
                 variant="ghost"
                 size="xs"
+                className={styles.copySecretBtn}
                 onClick={() => void handleCopySecret()}
               >
                 {copiedSecret ? (
@@ -680,7 +682,12 @@ const IrisSecuritySettings = () => {
               className={styles.verifyMethodBtn}
               onClick={() => startPasswordVerify('email-code')}
             >
-              <Mail size={16} aria-hidden="true" />
+              <span
+                className={`${mediaStyles.tile} ${mediaStyles.tileSm} ${mediaStyles.sky}`}
+                aria-hidden="true"
+              >
+                <Mail size={15} />
+              </span>
               <span className={styles.verifyMethodMeta}>
                 <span>邮箱验证码</span>
                 <Typography.Text size="sm" tone="muted">
@@ -697,7 +704,12 @@ const IrisSecuritySettings = () => {
               className={styles.verifyMethodBtn}
               onClick={() => startPasswordVerify('totp')}
             >
-              <ShieldCheck size={16} aria-hidden="true" />
+              <span
+                className={`${mediaStyles.tile} ${mediaStyles.tileSm} ${mediaStyles.emerald}`}
+                aria-hidden="true"
+              >
+                <ShieldCheck size={15} />
+              </span>
               <span className={styles.verifyMethodMeta}>
                 <span>身份验证器 (TOTP)</span>
                 <Typography.Text size="sm" tone="muted">
