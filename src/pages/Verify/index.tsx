@@ -107,7 +107,7 @@ const VerifyPage = () => {
         accessToken =
           (await getWebAuth().getAccessToken(IRIS_AUTH_CONFIG.audience)) ??
           undefined;
-        if (!accessToken && !channel) {
+        if (!accessToken) {
           toast.error('登录状态已过期，请重新登录');
           handleBack();
           return;
@@ -120,7 +120,7 @@ const VerifyPage = () => {
           audience: CHALLENGE_AUDIENCE,
           type: challengeType,
           channel_type: channelType,
-          ...(channel ? { channel } : {}),
+          ...(requiresChannel ? { channel } : {}),
         },
         accessToken
       );
