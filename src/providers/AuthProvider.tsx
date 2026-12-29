@@ -32,7 +32,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 /** 创建单例 WebAuth 实例 */
 let webAuthInstance: WebAuth | null = null;
 
-function getWebAuth(): WebAuth {
+export function getWebAuth(): WebAuth {
   if (!webAuthInstance) {
     webAuthInstance = new WebAuth({
       endpoint: getAegisEndpoint(),

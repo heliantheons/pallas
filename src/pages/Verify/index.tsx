@@ -5,6 +5,7 @@ import AegisLoader from '@/components/AegisLoader';
 import { ArrowLeft } from 'lucide-react';
 import type { ChallengeResponse, ChannelType } from '@/types';
 import { initiateChallenge, continueChallenge } from '@/services/api';
+import { getWebAuth } from '@/providers/AuthProvider';
 import { CHALLENGE_AUDIENCE, IRIS_AUTH_CONFIG } from '@/config/env';
 import {
   isRateLimitError,
@@ -65,18 +66,20 @@ const VerifyPage = () => {
   const [searchParams] = useSearchParams();
 
   const state = (location.state ?? {}) as VerifyRouteState;
-  const challengeType = state.type || searchParams.get('type') || 'verify';
+  const challengeType = state.type || searchParams.get('type') || 'mfa:verify';
   const channelType = resolveChannelType(
     state.channelType || searchParams.get('channel_type')
   );
   const channel = state.channel || searchParams.get('channel') || '';
+  const requiresChannel = channelType !== 'totp' && channelType !== 'webauthn';
+  const canStart = !requiresChannel || Boolean(channel);
   const returnTo = sanitizeReturnTo(
     state.returnTo || searchParams.get('return_to')
   );
   const pageTitle = state.title || '安全验证';
 
   const [viewState, setViewState] = useState<ViewState>(() =>
-    channel ? 'init' : 'invalid'
+    canStart ? 'init' : 'invalid'
   );
   const [isLoading, setIsLoading] = useState(false);
   const [challenge, setChallenge] = useState<ChallengeResponse | null>(null);
@@ -91,7 +94,7 @@ const VerifyPage = () => {
   }, [navigate, returnTo]);
 
   const startChallenge = useCallback(async () => {
-    if (!channel) {
+    if (!canStart) {
       setViewState('invalid');
       return;
     }
@@ -99,13 +102,28 @@ const VerifyPage = () => {
     setViewState('init');
     setIsLoading(true);
     try {
-      const response = await initiateChallenge({
-        client_id: IRIS_AUTH_CONFIG.clientId,
-        audience: CHALLENGE_AUDIENCE,
-        type: challengeType,
-        channel_type: channelType,
-        channel,
-      });
+      let accessToken: string | undefined;
+      if (!requiresChannel) {
+        accessToken =
+          (await getWebAuth().getAccessToken(IRIS_AUTH_CONFIG.audience)) ??
+          undefined;
+        if (!accessToken && !channel) {
+          toast.error('登录状态已过期，请重新登录');
+          handleBack();
+          return;
+        }
+      }
+
+      const response = await initiateChallenge(
+        {
+          client_id: IRIS_AUTH_CONFIG.clientId,
+          audience: CHALLENGE_AUDIENCE,
+          type: challengeType,
+          channel_type: channelType,
+          ...(channel ? { channel } : {}),
+        },
+        accessToken
+      );
 
       const captcha = response.required?.captcha;
       if (captcha?.identifier) {
@@ -152,13 +170,20 @@ const VerifyPage = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [channel, challengeType, channelType, handleBack]);
+  }, [
+    canStart,
+    channel,
+    challengeType,
+    channelType,
+    handleBack,
+    requiresChannel,
+  ]);
 
   useEffect(() => {
-    if (!channel || hasInitiatedRef.current) return;
+    if (!canStart || hasInitiatedRef.current) return;
     hasInitiatedRef.current = true;
     void startChallenge();
-  }, [channel, startChallenge]);
+  }, [canStart, startChallenge]);
 
   const handleCaptchaSuccess = useCallback(
     async (token: string) => {

@@ -117,11 +117,19 @@ export function isRedirectAction(data: unknown): data is RedirectAction {
 
 /**
  * 发起 Challenge（三层模型：type / channel_type / channel）
+ * 已登录态发起 totp / webauthn 验证时通过 accessToken 传递 Bearer 令牌，无需传 channel。
  */
 export const initiateChallenge = async (
-  data: CreateChallengeRequest
+  data: CreateChallengeRequest,
+  accessToken?: string
 ): Promise<CreateChallengeResponse> => {
-  const response = await api.post<CreateChallengeResponse>('/challenge', data);
+  const response = await api.post<CreateChallengeResponse>(
+    '/challenge',
+    data,
+    accessToken
+      ? { headers: { Authorization: `Bearer ${accessToken}` } }
+      : undefined
+  );
   return response.data;
 };
 

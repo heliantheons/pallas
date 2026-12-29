@@ -14,7 +14,7 @@ import {
 import { Check, Copy, Mail, Phone } from 'lucide-react';
 import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuth } from '@/providers/AuthProvider';
-import { updateProfile } from '@/services/irisApi';
+import { updateEmail, updateProfile } from '@/services/irisApi';
 import { getAvatarInitial } from '@/constants/logos';
 import { showError } from '@/utils/error';
 import type { UserProfile } from '@/types';
@@ -28,6 +28,9 @@ interface UserLayoutContext {
 
 interface VerifyReturnState {
   verified?: boolean;
+  type?: string;
+  challengeToken?: string;
+  channelType?: string;
 }
 
 const IrisProfileInfo = () => {
@@ -41,13 +44,28 @@ const IrisProfileInfo = () => {
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
 
-  // 从统一验证页 /verify 返回后刷新资料状态
+  // 从统一验证页 /verify 返回后消费邮箱验证凭证并刷新资料状态
   useEffect(() => {
     const state = location.state as VerifyReturnState | null;
     if (!state?.verified) return;
-    void reloadProfile();
     navigate(location.pathname, { replace: true, state: null });
-  }, [location.state, location.pathname, navigate, reloadProfile]);
+    void (async () => {
+      try {
+        if (
+          state.challengeToken &&
+          state.type === 'mfa:verify' &&
+          state.channelType === 'email-code'
+        ) {
+          await updateEmail(auth, state.challengeToken);
+          toast.success('邮箱验证成功');
+        }
+      } catch (error: unknown) {
+        showError(error);
+      } finally {
+        await reloadProfile();
+      }
+    })();
+  }, [auth, location.state, location.pathname, navigate, reloadProfile]);
 
   if (!profile) return null;
 
@@ -101,7 +119,7 @@ const IrisProfileInfo = () => {
     if (!profile.email) return;
     navigate('/verify', {
       state: {
-        type: 'verify',
+        type: 'mfa:verify',
         channelType: 'email-code',
         channel: profile.email,
         returnTo: '/u',

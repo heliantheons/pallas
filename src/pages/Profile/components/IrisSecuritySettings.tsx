@@ -301,12 +301,12 @@ const IrisSecuritySettings = () => {
 
   const hasPassword = profile?.has_password ?? false;
   const canVerifyByEmail = Boolean(profile?.email);
-  const canVerifyByTotp = Boolean(profile?.id && totpEnabled);
+  const canVerifyByTotp = Boolean(totpEnabled);
   const passwordActionLabel = hasPassword ? '重置密码' : '设置密码';
 
   const startPasswordVerify = (channelType: 'email-code' | 'totp') => {
-    const channel = channelType === 'email-code' ? profile?.email : profile?.id;
-    if (!channel) return;
+    const channel = channelType === 'email-code' ? profile?.email : undefined;
+    if (channelType === 'email-code' && !channel) return;
     setVerifyMethodModalVisible(false);
     navigate('/verify', {
       state: {
