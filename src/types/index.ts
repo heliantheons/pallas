@@ -8,7 +8,7 @@ export type ConnectionType = 'idp' | 'vchan' | 'factor';
  *
  * 字段说明：
  * - type: 连接类型（idp / vchan / factor）
- * - connection: 标识（github, google, wechat-mp, user, staff, email-code, captcha...）
+ * - connection: 标识（github, google, wxmp, ttmp, almp, user, staff, email-code, captcha...）
  * - identifier: 公开标识（client_id / site_key / rp_id）
  * - strategy: 登录策略（仅 user/staff 需要：password, webauthn）
  * - delegate: 可替代主认证的独立验证方式（email-code, totp, webauthn），通过 Challenge 完成后以 ChallengeToken 作为 proof 登录
@@ -45,8 +45,9 @@ export type ChannelType =
   | 'webauthn'
   | 'sms-code'
   | 'telegram-code'
-  | 'wechat-mp'
-  | 'alipay-mp';
+  | 'wxmp'
+  | 'ttmp'
+  | 'almp';
 
 // ==================== WebAuthn 相关 ====================
 
@@ -146,12 +147,12 @@ export interface CreateChallengeRequest {
   client_id: string;
   /** 目标服务 ID */
   audience: string;
-  /** 业务场景（验证类必填，交换类忽略）：verify / forget_password */
+  /** 业务场景（如 mfa:verify / reset_password / staff:verify） */
   type?: string;
   /** 验证方式 */
   channel_type: ChannelType;
-  /** 验证目标（邮箱 / 手机号 / user_id / wx_code ...） */
-  channel: string;
+  /** 验证目标（邮箱 / 手机号 / 小程序 code；已登录态 totp / webauthn 可省略，由服务端从 Bearer UAT 解析） */
+  channel?: string;
 }
 
 /**
