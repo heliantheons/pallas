@@ -14,6 +14,7 @@ import {
   isRedirectAction,
 } from '@/services/api';
 import {
+  isInvalidCredentialsError,
   isRateLimitError,
   getRateLimitData,
   showError,
@@ -92,7 +93,7 @@ const EmailOTPVerify = ({
         setEmailOTPChallenge({
           challenge_id: challengeResponse.challenge_id,
           type: 'email-code',
-          hint: `验证码已发送到 ${email}`,
+          hint: `如果该邮箱已注册，验证码已发送至 ${email}`,
           retry_after: challengeResponse.retry_after ?? DEFAULT_RETRY_AFTER,
           connection: 'staff',
           principal: email,
@@ -147,13 +148,13 @@ const EmailOTPVerify = ({
         setEmailOTPChallenge({
           challenge_id: captchaConfig.challengeId,
           type: 'email-code',
-          hint: `验证码已发送到 ${email}`,
+          hint: `如果该邮箱已注册，验证码已发送至 ${email}`,
           retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
           connection: 'staff',
           principal: email,
         });
         setViewState('code_input');
-        toast.success('验证码已发送');
+        toast.success('如该邮箱已注册，验证码已发送');
       } catch (error) {
         if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
@@ -202,12 +203,12 @@ const EmailOTPVerify = ({
         setEmailOTPChallenge({
           challenge_id: challengeResponse.challenge_id,
           type: 'email-code',
-          hint: `验证码已发送到 ${email}`,
+          hint: `如果该邮箱已注册，验证码已发送至 ${email}`,
           retry_after: challengeResponse.retry_after ?? DEFAULT_RETRY_AFTER,
           connection: 'staff',
           principal: email,
         });
-        toast.success('验证码已重新发送');
+        toast.success('如该邮箱已注册，验证码已重新发送');
       }
     } catch (error) {
       if (isRateLimitError(error)) {
@@ -249,7 +250,7 @@ const EmailOTPVerify = ({
         }
 
         if (!verifyResponse.verified) {
-          toast.error('验证码错误，请重试');
+          toast.error('账号或验证码不正确');
           setIsLoading(false);
           return;
         }
@@ -289,7 +290,9 @@ const EmailOTPVerify = ({
           }
         }
       } catch (error: unknown) {
-        if (isRateLimitError(error)) {
+        if (isInvalidCredentialsError(error)) {
+          toast.error('账号或验证码不正确');
+        } else if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           toast.warning(`请求过于频繁，请 ${info?.retryAfter || 60} 秒后重试`);
         } else if (isChallengeExpiredError(error)) {

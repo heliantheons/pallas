@@ -8,6 +8,7 @@ import { initiateChallenge, continueChallenge } from '@/services/api';
 import { getWebAuth } from '@/providers/AuthProvider';
 import { CHALLENGE_AUDIENCE, IRIS_AUTH_CONFIG } from '@/config/env';
 import {
+  isInvalidCredentialsError,
   isRateLimitError,
   getRateLimitData,
   isChallengeExpiredError,
@@ -67,11 +68,17 @@ const VerifyPage = () => {
 
   const state = (location.state ?? {}) as VerifyRouteState;
   const challengeType = state.type || searchParams.get('type') || 'mfa:verify';
+  const isAccountChallenge =
+    challengeType === 'staff:reset' ||
+    challengeType === 'user:reset' ||
+    challengeType === 'staff:verify' ||
+    challengeType === 'user:verify';
   const channelType = resolveChannelType(
     state.channelType || searchParams.get('channel_type')
   );
   const channel = state.channel || searchParams.get('channel') || '';
   const requiresChannel = channelType !== 'totp' && channelType !== 'webauthn';
+  const requiresAuth = !requiresChannel || challengeType === 'mfa:verify';
   const canStart = !requiresChannel || Boolean(channel);
   const returnTo = sanitizeReturnTo(
     state.returnTo || searchParams.get('return_to')
@@ -103,7 +110,7 @@ const VerifyPage = () => {
     setIsLoading(true);
     try {
       let accessToken: string | undefined;
-      if (!requiresChannel) {
+      if (requiresAuth) {
         accessToken =
           (await getWebAuth().getAccessToken(IRIS_AUTH_CONFIG.audience)) ??
           undefined;
@@ -140,7 +147,9 @@ const VerifyPage = () => {
           hint:
             channelType === 'totp'
               ? '请输入身份验证器中的 6 位动态口令'
-              : `验证码已发送至 ${channel}`,
+              : isAccountChallenge
+                ? `如果该账号已注册，验证码已发送至 ${channel}`
+                : `验证码已发送至 ${channel}`,
           retry_after: response.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: channel,
         });
@@ -176,6 +185,8 @@ const VerifyPage = () => {
     challengeType,
     channelType,
     handleBack,
+    isAccountChallenge,
+    requiresAuth,
     requiresChannel,
   ]);
 
@@ -198,14 +209,22 @@ const VerifyPage = () => {
         setChallenge({
           challenge_id: captchaConfig.challengeId,
           type: channelType,
-          hint: `验证码已发送至 ${channel}`,
+          hint: isAccountChallenge
+            ? `如果该账号已注册，验证码已发送至 ${channel}`
+            : `验证码已发送至 ${channel}`,
           retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: channel,
         });
         setViewState('code_input');
-        toast.success('验证码已发送');
+        toast.success(
+          isAccountChallenge ? '如该账号已注册，验证码已发送' : '验证码已发送'
+        );
       } catch (error: unknown) {
-        if (isRateLimitError(error)) {
+        if (isInvalidCredentialsError(error)) {
+          toast.error(
+            isAccountChallenge ? '账号或验证码不正确' : '验证码错误，请重试'
+          );
+        } else if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
           toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
@@ -223,7 +242,7 @@ const VerifyPage = () => {
         throw error;
       }
     },
-    [captchaConfig, channel, channelType]
+    [captchaConfig, channel, channelType, isAccountChallenge]
   );
 
   const handleResend = useCallback(async () => {
@@ -250,7 +269,9 @@ const VerifyPage = () => {
         }
 
         if (!verifyResponse.verified) {
-          toast.error('验证码错误，请重试');
+          toast.error(
+            isAccountChallenge ? '账号或验证码不正确' : '验证码错误，请重试'
+          );
           return;
         }
 
@@ -266,7 +287,11 @@ const VerifyPage = () => {
           },
         });
       } catch (error: unknown) {
-        if (isRateLimitError(error)) {
+        if (isInvalidCredentialsError(error)) {
+          toast.error(
+            isAccountChallenge ? '账号或验证码不正确' : '验证码错误，请重试'
+          );
+        } else if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           toast.warning(`请求过于频繁，请 ${info?.retryAfter || 60} 秒后重试`);
         } else if (isChallengeExpiredError(error)) {
@@ -304,6 +329,7 @@ const VerifyPage = () => {
       challengeType,
       channelType,
       channel,
+      isAccountChallenge,
       navigate,
       returnTo,
       handleResend,

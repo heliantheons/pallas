@@ -147,7 +147,7 @@ export interface CreateChallengeRequest {
   client_id: string;
   /** 目标服务 ID */
   audience: string;
-  /** 业务场景（如 mfa:verify / reset_password / staff:verify） */
+  /** 业务场景（如 mfa:verify / staff:reset / user:reset / staff:verify / user:verify） */
   type?: string;
   /** 验证方式 */
   channel_type: ChannelType;
