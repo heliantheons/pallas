@@ -13,6 +13,7 @@ import {
 } from '@/services/api';
 import {
   showError,
+  isInvalidCredentialsError,
   isFlowExpiredError,
   showFlowExpired,
   isRateLimitError,
@@ -480,7 +481,9 @@ const LoginPage = () => {
         }
       }
     } catch (error: unknown) {
-      if (isRateLimitError(error)) {
+      if (isInvalidCredentialsError(error)) {
+        toast.error('验证码错误，请重试');
+      } else if (isRateLimitError(error)) {
         const info = getRateLimitData(error);
         toast.warning(`请求过于频繁，请 ${info?.retryAfter || 60} 秒后重试`);
       } else {

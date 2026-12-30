@@ -102,7 +102,7 @@ const IrisSecuritySettings = () => {
     const state = location.state as VerifyReturnState | null;
     if (
       state?.verified &&
-      state.type === 'reset_password' &&
+      state.type === 'staff:reset' &&
       state.challengeToken
     ) {
       return state.challengeToken;
@@ -129,7 +129,7 @@ const IrisSecuritySettings = () => {
     const state = location.state as VerifyReturnState | null;
     if (
       !state?.verified ||
-      state.type !== 'reset_password' ||
+      state.type !== 'staff:reset' ||
       !state.challengeToken
     ) {
       return;
@@ -310,7 +310,7 @@ const IrisSecuritySettings = () => {
     setVerifyMethodModalVisible(false);
     navigate('/verify', {
       state: {
-        type: 'reset_password',
+        type: 'staff:reset',
         channelType,
         channel,
         returnTo: '/u/s',

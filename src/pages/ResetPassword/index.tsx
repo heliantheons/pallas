@@ -10,6 +10,7 @@ import {
 } from '@/services/api';
 import { CHALLENGE_AUDIENCE, IRIS_AUTH_CONFIG } from '@/config/env';
 import {
+  isInvalidCredentialsError,
   isRateLimitError,
   getRateLimitData,
   isChallengeExpiredError,
@@ -85,7 +86,7 @@ const ResetPasswordPage = () => {
       const response = await initiateChallenge({
         client_id: IRIS_AUTH_CONFIG.clientId,
         audience: CHALLENGE_AUDIENCE,
-        type: 'reset_password',
+        type: 'staff:reset',
         channel_type: 'email-code',
         channel: targetEmail,
       });
@@ -102,7 +103,7 @@ const ResetPasswordPage = () => {
         setChallenge({
           challenge_id: response.challenge_id,
           type: 'email-code',
-          hint: `验证码已发送至 ${targetEmail}`,
+          hint: `如果该邮箱已注册，验证码已发送至 ${targetEmail}`,
           retry_after: response.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: targetEmail,
         });
@@ -160,14 +161,16 @@ const ResetPasswordPage = () => {
         setChallenge({
           challenge_id: captchaConfig.challengeId,
           type: 'email-code',
-          hint: `验证码已发送至 ${email}`,
+          hint: `如果该邮箱已注册，验证码已发送至 ${email}`,
           retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: email,
         });
         setViewState('code_input');
-        toast.success('验证码已发送');
+        toast.success('如该邮箱已注册，验证码已发送');
       } catch (error: unknown) {
-        if (isRateLimitError(error)) {
+        if (isInvalidCredentialsError(error)) {
+          toast.error('账号或验证码不正确');
+        } else if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           const retryAfter = info?.retryAfter ?? DEFAULT_RETRY_AFTER;
           toast.warning(`请求过于频繁，请 ${retryAfter} 秒后重试`);
@@ -213,7 +216,7 @@ const ResetPasswordPage = () => {
         }
 
         if (!verifyResponse.verified || !verifyResponse.challenge_token) {
-          toast.error('验证码错误，请重试');
+          toast.error('账号或验证码不正确');
           return;
         }
 
@@ -223,7 +226,9 @@ const ResetPasswordPage = () => {
         setPasswordError(null);
         setViewState('new_password');
       } catch (error: unknown) {
-        if (isRateLimitError(error)) {
+        if (isInvalidCredentialsError(error)) {
+          toast.error('账号或验证码不正确');
+        } else if (isRateLimitError(error)) {
           const info = getRateLimitData(error);
           toast.warning(`请求过于频繁，请 ${info?.retryAfter || 60} 秒后重试`);
         } else if (isChallengeExpiredError(error)) {

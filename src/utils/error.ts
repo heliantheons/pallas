@@ -46,6 +46,13 @@ export function showWarning(error: unknown): void {
 }
 
 /**
+ * 判断是否为 401 凭证无效错误（账号/密码/验证码不正确）
+ */
+export function isInvalidCredentialsError(error: unknown): boolean {
+  return (error as AuthError)?.status === 401;
+}
+
+/**
  * 判断是否为 429 限流错误
  */
 export function isRateLimitError(error: unknown): boolean {
