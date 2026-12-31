@@ -147,11 +147,11 @@ export interface CreateChallengeRequest {
   client_id: string;
   /** 目标服务 ID */
   audience: string;
-  /** 业务场景（如 mfa:verify / staff:reset / user:reset / staff:verify / user:verify） */
+  /** 业务场景（如 staff:verify / staff:reset / staff:email / user:verify / user:reset / user:email / user:phone / mfa:verify） */
   type?: string;
   /** 验证方式 */
   channel_type: ChannelType;
-  /** 验证目标（邮箱 / 手机号 / 小程序 code；已登录态 totp / webauthn 可省略，由服务端从 Bearer UAT 解析） */
+  /** 验证目标（邮箱 / 手机号 / 小程序 code；mfa:verify 及已登录态 totp / webauthn 省略，由服务端从 Bearer UAT 解析） */
   channel?: string;
 }
 
