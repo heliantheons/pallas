@@ -61,25 +61,53 @@ const sanitizeReturnTo = (target?: string | null): string => {
   return '/u';
 };
 
+const getChallengeHint = (
+  channelType: ChannelType,
+  isAccountChallenge: boolean,
+  isMFAChallenge: boolean,
+  channel: string
+): string => {
+  if (channelType === 'totp') {
+    return '请输入身份验证器中的 6 位动态口令';
+  }
+  if (isMFAChallenge) {
+    return channelType === 'sms-code'
+      ? '验证码已发送至您已绑定的手机号'
+      : '验证码已发送至您已绑定的邮箱';
+  }
+  if (isAccountChallenge) {
+    return `如果该账号已注册，验证码已发送至 ${channel}`;
+  }
+  return `验证码已发送至 ${channel}`;
+};
+
 const VerifyPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
   const state = (location.state ?? {}) as VerifyRouteState;
-  const challengeType = state.type || searchParams.get('type') || 'mfa:verify';
+  const challengeType = state.type || searchParams.get('type') || '';
   const isAccountChallenge =
     challengeType === 'staff:reset' ||
     challengeType === 'user:reset' ||
     challengeType === 'staff:verify' ||
     challengeType === 'user:verify';
+  const isMFAChallenge = challengeType === 'mfa:verify';
   const channelType = resolveChannelType(
     state.channelType || searchParams.get('channel_type')
   );
   const channel = state.channel || searchParams.get('channel') || '';
-  const requiresChannel = channelType !== 'totp' && channelType !== 'webauthn';
-  const requiresAuth = !requiresChannel || challengeType === 'mfa:verify';
-  const canStart = !requiresChannel || Boolean(channel);
+  const requiresChannel =
+    !isMFAChallenge && channelType !== 'totp' && channelType !== 'webauthn';
+  const requiresAuth =
+    !requiresChannel ||
+    isMFAChallenge ||
+    challengeType === 'staff:email' ||
+    challengeType === 'user:email' ||
+    challengeType === 'user:phone';
+  const canStart =
+    Boolean(challengeType) && (!requiresChannel || Boolean(channel));
   const returnTo = sanitizeReturnTo(
     state.returnTo || searchParams.get('return_to')
   );
@@ -144,12 +172,12 @@ const VerifyPage = () => {
         setChallenge({
           challenge_id: response.challenge_id,
           type: channelType,
-          hint:
-            channelType === 'totp'
-              ? '请输入身份验证器中的 6 位动态口令'
-              : isAccountChallenge
-                ? `如果该账号已注册，验证码已发送至 ${channel}`
-                : `验证码已发送至 ${channel}`,
+          hint: getChallengeHint(
+            channelType,
+            isAccountChallenge,
+            isMFAChallenge,
+            channel
+          ),
           retry_after: response.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: channel,
         });
@@ -186,6 +214,7 @@ const VerifyPage = () => {
     channelType,
     handleBack,
     isAccountChallenge,
+    isMFAChallenge,
     requiresAuth,
     requiresChannel,
   ]);
@@ -209,9 +238,12 @@ const VerifyPage = () => {
         setChallenge({
           challenge_id: captchaConfig.challengeId,
           type: channelType,
-          hint: isAccountChallenge
-            ? `如果该账号已注册，验证码已发送至 ${channel}`
-            : `验证码已发送至 ${channel}`,
+          hint: getChallengeHint(
+            channelType,
+            isAccountChallenge,
+            isMFAChallenge,
+            channel
+          ),
           retry_after: resp.retry_after ?? DEFAULT_RETRY_AFTER,
           principal: channel,
         });
@@ -242,7 +274,7 @@ const VerifyPage = () => {
         throw error;
       }
     },
-    [captchaConfig, channel, channelType, isAccountChallenge]
+    [captchaConfig, channel, channelType, isAccountChallenge, isMFAChallenge]
   );
 
   const handleResend = useCallback(async () => {

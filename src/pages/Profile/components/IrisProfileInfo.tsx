@@ -53,7 +53,7 @@ const IrisProfileInfo = () => {
       try {
         if (
           state.challengeToken &&
-          state.type === 'mfa:verify' &&
+          state.type === 'staff:email' &&
           state.channelType === 'email-code'
         ) {
           await updateEmail(auth, state.challengeToken);
@@ -119,7 +119,7 @@ const IrisProfileInfo = () => {
     if (!profile.email) return;
     navigate('/verify', {
       state: {
-        type: 'mfa:verify',
+        type: 'staff:email',
         channelType: 'email-code',
         channel: profile.email,
         returnTo: '/u',
